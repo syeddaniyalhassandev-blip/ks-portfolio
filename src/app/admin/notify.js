@@ -1,16 +1,17 @@
-import Swal from 'sweetalert2';
+import Swal from "sweetalert2";
 
 const Toast = Swal.mixin({
   toast: true,
-  position: 'top-end',
+  position: "top-end",
   showConfirmButton: false,
   timer: 3500,
   timerProgressBar: true,
-  background: '#ffffff',
-  color: '#111827',
+  background: "#ffffff",
+  color: "#171717",
+  customClass: { popup: "admin-swal-toast" },
   didOpen: (toast) => {
-    toast.addEventListener('mouseenter', Swal.stopTimer);
-    toast.addEventListener('mouseleave', Swal.resumeTimer);
+    toast.addEventListener("mouseenter", Swal.stopTimer);
+    toast.addEventListener("mouseleave", Swal.resumeTimer);
   },
 });
 
@@ -21,22 +22,22 @@ export async function confirmDialog({
   title,
   text,
   html,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  confirmText = "Confirm",
+  cancelText = "Cancel",
   danger = false,
 }) {
   const result = await Swal.fire({
     title,
     text,
     html,
-    icon: danger ? 'warning' : 'question',
+    customClass: { popup: "admin-swal", actions: "admin-swal-actions" },
     showCancelButton: true,
     reverseButtons: true,
     focusCancel: danger,
-    background: '#ffffff',
-    color: '#111827',
-    confirmButtonColor: danger ? '#dc2626' : '#1d6fb4',
-    cancelButtonColor: '#6b7280',
+    background: "#ffffff",
+    color: "#171717",
+    confirmButtonColor: danger ? "#dc2626" : "#1d6fb4",
+    cancelButtonColor: "#f5f5f5",
     confirmButtonText: confirmText,
     cancelButtonText: cancelText,
   });

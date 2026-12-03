@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Image from 'next/image';
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useState } from "react";
+import Image from "next/image";
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   Card,
   IconButton,
@@ -14,25 +14,38 @@ import {
   TextAreaField,
   TextField,
   Toggle,
-} from './fields';
-import { LIST_CONFIG, metaFor } from './config';
-import { confirmDialog } from './notify';
-import Drawer from './Drawer';
+} from "./fields";
+import { LIST_CONFIG, metaFor } from "./config";
+import { confirmDialog } from "./notify";
+import Drawer from "./Drawer";
 
 /* ------------------------------------------------------------------ */
 /* One field inside a list item                                        */
 /* ------------------------------------------------------------------ */
 
 function ItemField({ field, value, onChange }) {
-  const common = { label: field.label, help: field.help, className: field.wide ? 'md:col-span-2' : '' };
+  const common = {
+    label: field.label,
+    help: field.help,
+    className: field.wide ? "md:col-span-2" : "",
+  };
   switch (field.type) {
-    case 'textarea':
-      return <TextAreaField {...common} value={value} onChange={onChange} placeholder={field.placeholder} />;
-    case 'select':
+    case "textarea":
+      return (
+        <TextAreaField
+          {...common}
+          value={value}
+          onChange={onChange}
+          placeholder={field.placeholder}
+        />
+      );
+    case "select":
       return <SelectField {...common} value={value} onChange={onChange} options={field.options} />;
-    case 'tags':
-      return <TagsField {...common} value={value} onChange={onChange} placeholder={field.placeholder} />;
-    case 'bullets':
+    case "tags":
+      return (
+        <TagsField {...common} value={value} onChange={onChange} placeholder={field.placeholder} />
+      );
+    case "bullets":
       return (
         <StringListField
           {...common}
@@ -43,14 +56,16 @@ function ItemField({ field, value, onChange }) {
           placeholder={field.placeholder}
         />
       );
-    case 'image':
+    case "image":
       return <ImageField {...common} value={value} onChange={onChange} />;
-    case 'file':
+    case "file":
       return <ImageField {...common} value={value} onChange={onChange} allowPdf />;
-    case 'images':
+    case "images":
       return <ImagesField {...common} value={value} onChange={onChange} />;
     default:
-      return <TextField {...common} value={value} onChange={onChange} placeholder={field.placeholder} />;
+      return (
+        <TextField {...common} value={value} onChange={onChange} placeholder={field.placeholder} />
+      );
   }
 }
 
@@ -59,10 +74,15 @@ function ItemField({ field, value, onChange }) {
 /* ------------------------------------------------------------------ */
 
 function Thumb({ src, fallback }) {
-  const isImage = src && (src.startsWith('blob:') || /\.(jpe?g|png|gif|webp|svg|avif|jfif)(\?.*)?$/i.test(src));
+  const isImage =
+    src && (src.startsWith("blob:") || /\.(jpe?g|png|gif|webp|svg|avif|jfif)(\?.*)?$/i.test(src));
   return (
-    <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-500">
-      {isImage ? <Image src={src} alt="" fill className="object-contain p-0.5" unoptimized /> : fallback}
+    <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50 text-sm font-semibold text-neutral-500">
+      {isImage ? (
+        <Image src={src} alt="" fill className="object-contain p-0.5" unoptimized />
+      ) : (
+        fallback
+      )}
     </span>
   );
 }
@@ -73,7 +93,8 @@ function ListEditor({ type, items, onChange }) {
   const list = Array.isArray(items) ? items : [];
   const [editing, setEditing] = useState(null); // index of the entry open in the drawer
 
-  const update = (i, key, val) => onChange(list.map((it, idx) => (idx === i ? { ...it, [key]: val } : it)));
+  const update = (i, key, val) =>
+    onChange(list.map((it, idx) => (idx === i ? { ...it, [key]: val } : it)));
 
   const move = (i, dir) => {
     const j = i + dir;
@@ -87,8 +108,8 @@ function ListEditor({ type, items, onChange }) {
     const name = list[i][cfg.titleKey] || `this ${cfg.singular}`;
     const ok = await confirmDialog({
       title: `Delete “${name}”?`,
-      text: 'You can still undo this by discarding your changes before you publish.',
-      confirmText: 'Delete',
+      text: "You can still undo this by discarding your changes before you publish.",
+      confirmText: "Delete",
       danger: true,
     });
     if (!ok) return;
@@ -105,9 +126,9 @@ function ListEditor({ type, items, onChange }) {
 
   return (
     <>
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
-          <h2 className="text-base font-semibold text-slate-900">{meta.summary(list)}</h2>
+      <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-3">
+          <h2 className="text-base font-semibold text-neutral-900">{meta.summary(list)}</h2>
           <button
             type="button"
             onClick={add}
@@ -120,13 +141,13 @@ function ListEditor({ type, items, onChange }) {
 
         {list.length === 0 ? (
           <div className="px-5 py-14 text-center">
-            <p className="font-semibold text-slate-800">Nothing here yet</p>
-            <p className="mt-1 text-sm text-slate-500">{cfg.emptyHint}</p>
+            <p className="font-semibold text-neutral-800">Nothing here yet</p>
+            <p className="mt-1 text-sm text-neutral-500">{cfg.emptyHint}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <thead className="bg-neutral-50 text-xs font-medium text-neutral-500">
                 <tr>
                   <th className="w-14 px-5 py-2.5">#</th>
                   <th className="px-3 py-2.5">Name</th>
@@ -134,13 +155,13 @@ function ListEditor({ type, items, onChange }) {
                   <th className="px-5 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-100">
                 {list.map((item, i) => {
                   const title = item[cfg.titleKey] || `Untitled ${cfg.singular}`;
-                  const sub = cfg.subtitleKey ? item[cfg.subtitleKey] : '';
+                  const sub = cfg.subtitleKey ? item[cfg.subtitleKey] : "";
                   return (
-                    <tr key={i} className="hover:bg-slate-50">
-                      <td className="px-5 py-2 text-slate-500">{i + 1}</td>
+                    <tr key={i} className="hover:bg-neutral-50">
+                      <td className="px-5 py-2 text-neutral-500">{i + 1}</td>
                       <td className="px-3 py-2">
                         <button
                           type="button"
@@ -148,24 +169,36 @@ function ListEditor({ type, items, onChange }) {
                           className="flex cursor-pointer items-center gap-3 text-left"
                         >
                           {cfg.thumbKey && <Thumb src={item[cfg.thumbKey]} fallback={i + 1} />}
-                          <span className="font-semibold text-slate-900 hover:text-primary">{title}</span>
+                          <span className="font-semibold text-neutral-900 hover:text-primary">
+                            {title}
+                          </span>
                         </button>
                       </td>
-                      <td className="hidden max-w-sm truncate px-3 py-2 text-slate-600 md:table-cell">{sub || '—'}</td>
+                      <td className="hidden max-w-sm truncate px-3 py-2 text-neutral-600 md:table-cell">
+                        {sub || "—"}
+                      </td>
                       <td className="px-5 py-2">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             type="button"
                             onClick={() => setEditing(i)}
-                            className="mr-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary"
+                            className="mr-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:border-primary hover:text-primary"
                           >
                             <Pencil size={14} />
                             Edit
                           </button>
-                          <IconButton label={`Move ${title} up`} onClick={() => move(i, -1)} disabled={i === 0}>
+                          <IconButton
+                            label={`Move ${title} up`}
+                            onClick={() => move(i, -1)}
+                            disabled={i === 0}
+                          >
                             <ArrowUp size={16} />
                           </IconButton>
-                          <IconButton label={`Move ${title} down`} onClick={() => move(i, 1)} disabled={i === list.length - 1}>
+                          <IconButton
+                            label={`Move ${title} down`}
+                            onClick={() => move(i, 1)}
+                            disabled={i === list.length - 1}
+                          >
                             <ArrowDown size={16} />
                           </IconButton>
                           <IconButton label={`Delete ${title}`} onClick={() => remove(i)} danger>
@@ -185,8 +218,8 @@ function ListEditor({ type, items, onChange }) {
       <Drawer
         open={current !== null}
         onClose={() => setEditing(null)}
-        title={current ? current[cfg.titleKey] || `Untitled ${cfg.singular}` : ''}
-        subtitle={`Editing ${cfg.singular} ${editing !== null ? editing + 1 : ''} of ${list.length}`}
+        title={current ? current[cfg.titleKey] || `Untitled ${cfg.singular}` : ""}
+        subtitle={`Editing ${cfg.singular} ${editing !== null ? editing + 1 : ""} of ${list.length}`}
         footer={
           <div className="flex items-center justify-between gap-3">
             <button
@@ -306,7 +339,7 @@ function CustomBlockEditor({ data, onChange }) {
           label="Photos"
           help="Shown as a slideshow above the text. The first photo appears first."
           value={photos}
-          onChange={(v) => set({ image: '', images: v })}
+          onChange={(v) => set({ image: "", images: v })}
         />
         <StringListField
           label="Text"
@@ -369,18 +402,18 @@ export default function SectionEditor({ section, onChange }) {
 
   const obj = data && !Array.isArray(data) ? data : {};
   switch (type) {
-    case 'Hero':
+    case "Hero":
       return <HeroEditor data={obj} onChange={onChange} />;
-    case 'About':
+    case "About":
       return <AboutEditor data={obj} onChange={onChange} />;
-    case 'CustomBlock':
+    case "CustomBlock":
       return <CustomBlockEditor data={obj} onChange={onChange} />;
-    case 'Contact':
+    case "Contact":
       return <ContactEditor data={obj} onChange={onChange} />;
     default:
       return (
         <Card title={`Unknown section type “${type}”`}>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-neutral-500">
             This section type isn’t editable here. Its content is kept as it is when you publish.
           </p>
         </Card>

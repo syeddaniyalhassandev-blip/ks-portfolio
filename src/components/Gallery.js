@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Image from 'next/image';
-import Section from './Section';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, ChevronRight, ZoomIn, Images } from 'lucide-react';
+import { useState } from "react";
+import Image from "next/image";
+import Section from "./Section";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, ChevronLeft, ChevronRight, ZoomIn, Images } from "lucide-react";
 
 export default function Gallery({ data, id }) {
   const galleryItems = data || [];
@@ -47,7 +47,7 @@ export default function Gallery({ data, id }) {
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.05 }}
                 onClick={() => openLightbox(idx)}
-                className="group relative rounded-3xl overflow-hidden bg-white border border-gray-200 shadow-xs transition-all duration-300 cursor-pointer flex flex-col"
+                className="group relative rounded-2xl overflow-hidden bg-white border border-gray-200 transition-colors duration-150 cursor-pointer flex flex-col"
               >
                 {/* Image Box */}
                 <div className="relative w-full h-64 overflow-hidden bg-gray-100">
@@ -56,7 +56,7 @@ export default function Gallery({ data, id }) {
                       src={item.image}
                       alt={item.title || `Gallery image ${idx + 1}`}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover transition-transform duration-500"
                       unoptimized
                     />
                   ) : (
@@ -66,7 +66,7 @@ export default function Gallery({ data, id }) {
                   )}
                   {/* Hover Overlay */}
                   <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <div className="w-12 h-12 rounded-full bg-white text-primary flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
+                    <div className="w-12 h-12 rounded-full bg-white text-primary flex items-center justify-center transition-transform">
                       <ZoomIn size={20} />
                     </div>
                   </div>
@@ -76,9 +76,7 @@ export default function Gallery({ data, id }) {
                 {(item.title || item.caption) && (
                   <div className="p-4 bg-white border-t border-gray-100">
                     {item.title && (
-                      <h4 className="font-bold text-sm text-gray-900 truncate">
-                        {item.title}
-                      </h4>
+                      <h4 className="font-semibold text-sm text-gray-900 truncate">{item.title}</h4>
                     )}
                     {item.caption && (
                       <p className="text-xs text-gray-500 line-clamp-2 mt-0.5 font-medium">
@@ -120,11 +118,11 @@ export default function Gallery({ data, id }) {
                 )}
 
                 {/* Main preview */}
-                <div 
-                  onClick={e => e.stopPropagation()} 
+                <div
+                  onClick={(e) => e.stopPropagation()}
                   className="relative max-w-4xl max-h-[85vh] w-full flex flex-col items-center justify-center"
                 >
-                  <div className="relative w-full h-[70vh] rounded-2xl overflow-hidden bg-black/50 shadow-2xl">
+                  <div className="relative w-full h-[70vh] rounded-2xl overflow-hidden bg-black/50">
                     <Image
                       src={galleryItems[selectedIdx].image}
                       alt={galleryItems[selectedIdx].title || `Gallery preview`}
@@ -136,7 +134,7 @@ export default function Gallery({ data, id }) {
                   {(galleryItems[selectedIdx].title || galleryItems[selectedIdx].caption) && (
                     <div className="mt-4 text-center text-white max-w-xl">
                       {galleryItems[selectedIdx].title && (
-                        <h3 className="font-bold text-base">
+                        <h3 className="font-semibold text-base">
                           {galleryItems[selectedIdx].title}
                         </h3>
                       )}

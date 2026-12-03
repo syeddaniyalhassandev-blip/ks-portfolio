@@ -7,10 +7,10 @@ import { useState } from "react";
 import { X, Trophy, Medal, Star, Award } from "lucide-react";
 
 const badgeStyles = {
-  gold: "bg-yellow-400 text-yellow-900 font-bold shadow-lg shadow-yellow-400/40",
-  silver: "bg-slate-200 text-slate-800 font-bold shadow-lg shadow-slate-400/40",
-  special: "bg-purple-500 text-white font-bold shadow-lg shadow-purple-500/40",
-  academic: "bg-blue-500 text-white font-bold shadow-lg shadow-blue-500/40",
+  gold: "bg-amber-100 text-amber-900 font-medium",
+  silver: "bg-slate-100 text-slate-800 font-medium",
+  special: "bg-slate-800 text-white font-medium",
+  academic: "bg-primary text-white font-medium",
 };
 
 const iconColors = {
@@ -50,7 +50,7 @@ export default function Achievements({ data, id }) {
             viewport={{ once: true }}
             transition={{ delay: i * 0.05 }}
             onClick={() => openModal(ach)}
-            className="glass-card rounded-3xl overflow-hidden cursor-pointer group transition-all duration-300"
+            className="glass-card rounded-2xl overflow-hidden cursor-pointer group transition-colors duration-150"
           >
             {/* Certificate thumbnail */}
             <div className="relative w-full h-64 bg-black/20 overflow-hidden">
@@ -58,7 +58,7 @@ export default function Achievements({ data, id }) {
                 src={ach.image}
                 alt={ach.title}
                 fill
-                className="object-cover object-center group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
+                className="object-cover object-center transition-transform duration-500 opacity-90 group-hover:opacity-100"
                 unoptimized
               />
               {/* Overlay gradient */}
@@ -75,18 +75,16 @@ export default function Achievements({ data, id }) {
             <div className="p-5 flex flex-col gap-3">
               <div className="flex items-start gap-3">
                 <span className={`mt-0.5 shrink-0 ${iconColors[ach.badgeType]}`}>
-                  {ach.badgeType === 'gold' && <Trophy size={18} />}
-                  {ach.badgeType === 'silver' && <Medal size={18} />}
-                  {ach.badgeType === 'special' && <Award size={18} />}
-                  {ach.badgeType === 'academic' && <Star size={18} />}
+                  {ach.badgeType === "gold" && <Trophy size={18} />}
+                  {ach.badgeType === "silver" && <Medal size={18} />}
+                  {ach.badgeType === "special" && <Award size={18} />}
+                  {ach.badgeType === "academic" && <Star size={18} />}
                 </span>
                 <div>
-                  <h3 className="text-sm font-bold tracking-tight text-foreground leading-snug group-hover:text-primary transition-colors">
+                  <h3 className="text-sm font-semibold tracking-tight text-foreground leading-snug group-hover:text-primary transition-colors">
                     {ach.title}
                   </h3>
-                  <p className="text-xs font-semibold text-foreground/65 mt-0.5">
-                    {ach.org}
-                  </p>
+                  <p className="text-xs font-semibold text-foreground/65 mt-0.5">{ach.org}</p>
                 </div>
               </div>
               <div className="h-px bg-foreground/5 w-full" />
@@ -101,8 +99,8 @@ export default function Achievements({ data, id }) {
                   </li>
                 ))}
               </ul>
-              {ach.extraImages && (
-                <p className="text-xs text-primary font-bold">
+              {ach.extraImages?.length > 0 && (
+                <p className="text-xs text-primary font-medium">
                   +{ach.extraImages.length} more certificates →
                 </p>
               )}
@@ -126,7 +124,7 @@ export default function Achievements({ data, id }) {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              className="glass-card rounded-3xl overflow-hidden max-w-2xl w-full max-h-[90vh] flex flex-col"
+              className="glass-card rounded-2xl overflow-hidden max-w-2xl w-full max-h-[90vh] flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal image */}
@@ -153,19 +151,13 @@ export default function Achievements({ data, id }) {
                     <button
                       key={idx}
                       onClick={() => setImgIndex(idx)}
-                      className={`relative shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 transition-all ${
+                      className={`relative shrink-0 w-16 h-12 rounded-xl overflow-hidden border-2 transition-colors ${
                         idx === imgIndex
                           ? "border-primary"
                           : "border-transparent opacity-50 hover:opacity-80"
                       }`}
                     >
-                      <Image
-                        src={img}
-                        alt=""
-                        fill
-                        className="object-cover"
-                        unoptimized
-                      />
+                      <Image src={img} alt="" fill className="object-cover" unoptimized />
                     </button>
                   ))}
                 </div>
@@ -175,13 +167,13 @@ export default function Achievements({ data, id }) {
               <div className="p-6 overflow-y-auto">
                 <div className="flex items-start gap-3 mb-3">
                   <span className={`mt-0.5 shrink-0 ${iconColors[selected.badgeType]}`}>
-                    {selected.badgeType === 'gold' && <Trophy size={18} />}
-                    {selected.badgeType === 'silver' && <Medal size={18} />}
-                    {selected.badgeType === 'special' && <Award size={18} />}
-                    {selected.badgeType === 'academic' && <Star size={18} />}
+                    {selected.badgeType === "gold" && <Trophy size={18} />}
+                    {selected.badgeType === "silver" && <Medal size={18} />}
+                    {selected.badgeType === "special" && <Award size={18} />}
+                    {selected.badgeType === "academic" && <Star size={18} />}
                   </span>
                   <div>
-                    <h2 className="text-base font-bold tracking-tight text-foreground leading-snug">
+                    <h2 className="text-base font-semibold tracking-tight text-foreground leading-snug">
                       {selected.title}
                     </h2>
                     <p className="text-xs font-semibold text-foreground/65 mt-0.5">
@@ -189,7 +181,7 @@ export default function Achievements({ data, id }) {
                     </p>
                   </div>
                   <span
-                    className={`ml-auto shrink-0 text-xs font-bold   px-3 py-1.5 rounded-full ${badgeStyles[selected.badgeType]}`}
+                    className={`ml-auto shrink-0 text-xs font-medium   px-3 py-1.5 rounded-full ${badgeStyles[selected.badgeType]}`}
                   >
                     {selected.badge}
                   </span>

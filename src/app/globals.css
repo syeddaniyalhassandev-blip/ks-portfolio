@@ -12,8 +12,11 @@
   --color-glass-bg: rgba(255, 255, 255, 0.85);
   --color-glass-border: rgba(0, 0, 0, 0.08);
 
-  --background: #ffffff;
-  --foreground: #212529;
+  --background: #f5f7fa;
+  --foreground: #111827;
+
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
 }
 
 body {
@@ -43,12 +46,11 @@ body {
   background: #ffffff;
   border: 1px solid var(--color-glass-border);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .glass-card:hover {
   border-color: rgba(29, 111, 180, 0.35);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .btn-primary {
@@ -56,8 +58,10 @@ body {
   color: white;
   padding: 0.5rem 1.5rem;
   border-radius: 0.5rem;
-  font-weight: 600;
-  transition: background-color 0.2s ease;
+  font-weight: 500;
+  transition:
+    background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-primary:hover {
@@ -89,8 +93,65 @@ body {
   }
 }
 
-/* Admin panel: compact system font instead of the wide site font */
+/* Admin panel uses the same family as the site */
 .admin-root,
 .admin-root * {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* SweetAlert2 in the admin: match the panel instead of the library default */
+.swal2-container,
+.swal2-popup,
+.swal2-popup * {
+  font-family: var(--font-sans);
+}
+.swal2-popup.admin-swal {
+  border-radius: 16px;
+  padding: 24px;
+  width: 26rem;
+  align-items: flex-start;
+  text-align: left;
+}
+.admin-swal .swal2-title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  padding: 0;
+  margin: 0 0 8px;
+  text-align: left;
+  justify-content: flex-start;
+}
+.admin-swal .swal2-html-container {
+  margin: 0;
+  padding: 0;
+  font-size: 0.9375rem;
+  color: #525252;
+  text-align: left;
+}
+.admin-swal .swal2-actions {
+  margin: 24px 0 0;
+  width: 100%;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.admin-swal .swal2-styled {
+  margin: 0;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: none !important;
+}
+.admin-swal .swal2-cancel {
+  color: #171717 !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+.swal2-popup.admin-swal-toast {
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+.admin-swal-toast .swal2-title {
+  font-size: 0.9375rem;
+  font-weight: 500;
 }

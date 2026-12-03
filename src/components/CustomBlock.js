@@ -17,7 +17,7 @@ export default function CustomBlock({ data, id }) {
 
   // Combine single image and array images into one list
   const allImages = [image, ...(images || [])].filter(Boolean);
-  const paragraphs = Array.isArray(content) ? content : (content ? [content] : []);
+  const paragraphs = Array.isArray(content) ? content : content ? [content] : [];
 
   const enableShowMore = data.enableShowMore !== false;
 
@@ -54,7 +54,6 @@ export default function CustomBlock({ data, id }) {
   return (
     <Section id={id || "custom"} title={title || "Custom Section"}>
       <div ref={sectionRef} className="max-w-4xl mx-auto space-y-8 relative">
-        
         {/* TOP: IMAGE / AUTO-PLAYING SLIDER SHOWCASE */}
         {allImages.length > 0 && (
           <div className="w-full">
@@ -71,10 +70,7 @@ export default function CustomBlock({ data, id }) {
           <div className="space-y-4">
             {/* Substantial preview paragraphs (First 2 paragraphs full) */}
             {previewParagraphs.map((paragraph, idx) => (
-              <p
-                key={idx}
-                className="text-base text-foreground/80 leading-relaxed"
-              >
+              <p key={idx} className="text-base text-foreground/80 leading-relaxed">
                 {paragraph}
               </p>
             ))}
@@ -82,10 +78,8 @@ export default function CustomBlock({ data, id }) {
             {/* SILKY-SMOOTH MAX-HEIGHT ACCORDION */}
             {remainingParagraphs.length > 0 && (
               <div
-                className={`transition-all duration-700 ease-in-out overflow-hidden ${
-                  isExpanded
-                    ? "max-h-750 opacity-100"
-                    : "max-h-0 opacity-0 pointer-events-none"
+                className={`transition-[max-height,opacity] duration-500 overflow-hidden ${
+                  isExpanded ? "max-h-750 opacity-100" : "max-h-0 opacity-0 pointer-events-none"
                 }`}
               >
                 <div className="space-y-4 pt-1">
@@ -111,11 +105,9 @@ export default function CustomBlock({ data, id }) {
               <button
                 type="button"
                 onClick={handleToggleExpand}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-white border border-primary hover:bg-white hover:text-primary hover:border-primary/40 font-bold text-xs transition-all duration-300 cursor-pointer shadow-md group"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-white border border-primary hover:bg-white hover:text-primary hover:border-primary/40 font-medium text-xs transition-colors duration-150 cursor-pointer group"
               >
-                <span>
-                  {isExpanded ? "Show Less" : "Show More"}
-                </span>
+                <span>{isExpanded ? "Show Less" : "Show More"}</span>
                 <ChevronDown
                   size={16}
                   className={`transition-transform duration-500 ${
@@ -126,7 +118,6 @@ export default function CustomBlock({ data, id }) {
             </div>
           )}
         </div>
-
       </div>
     </Section>
   );

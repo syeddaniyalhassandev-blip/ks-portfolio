@@ -3,7 +3,11 @@
 import { useState, useRef } from "react";
 import { ChevronDown } from "lucide-react";
 
-export default function ExpandableText({ text = "", limit = 180, className = "text-xs text-foreground/70 font-medium leading-relaxed" }) {
+export default function ExpandableText({
+  text = "",
+  limit = 180,
+  className = "text-xs text-foreground/70 font-medium leading-relaxed",
+}) {
   const [isExpanded, setIsExpanded] = useState(false);
   const containerRef = useRef(null);
 
@@ -30,8 +34,7 @@ export default function ExpandableText({ text = "", limit = 180, className = "te
       } else {
         // Collapsing: smoothly scroll up to the top of this text block if scrolled past
         if (containerRef.current) {
-          const topOffset =
-            containerRef.current.getBoundingClientRect().top + window.scrollY - 100;
+          const topOffset = containerRef.current.getBoundingClientRect().top + window.scrollY - 100;
           window.scrollTo({ top: topOffset, behavior: "smooth" });
         }
       }
@@ -43,10 +46,8 @@ export default function ExpandableText({ text = "", limit = 180, className = "te
       <div className={className}>
         <span>{isExpanded ? text.slice(0, limit) : shortText}</span>
         <div
-          className={`transition-all duration-700 ease-in-out overflow-hidden ${
-            isExpanded
-              ? "max-h-625 opacity-100"
-              : "max-h-0 opacity-0 pointer-events-none"
+          className={`transition-[max-height,opacity] duration-500 overflow-hidden ${
+            isExpanded ? "max-h-625 opacity-100" : "max-h-0 opacity-0 pointer-events-none"
           }`}
         >
           <span>{remainderText}</span>
@@ -57,7 +58,7 @@ export default function ExpandableText({ text = "", limit = 180, className = "te
         <button
           type="button"
           onClick={handleToggle}
-          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary/80 transition-all cursor-pointer group"
+          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary/80 transition-colors cursor-pointer group"
         >
           <span>{isExpanded ? "Show Less" : "Read More"}</span>
           <ChevronDown

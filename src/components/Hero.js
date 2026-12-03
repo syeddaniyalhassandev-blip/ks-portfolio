@@ -1,278 +1,156 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { motion, useReducedMotion } from "framer-motion";
+import { useState, useEffect, useMemo } from "react";
 
-// Mechatronics SVG path data (simplified, drawable on canvas)
-const ICONS = [
-  {
-    name: 'gear',
-    draw: (ctx, x, y, s) => {
-      const teeth = 8;
-      const outerR = s;
-      const innerR = s * 0.72;
-      const toothW = 0.18; // half-width of tooth in radians
-      ctx.beginPath();
-      for (let i = 0; i < teeth; i++) {
-        const baseAngle = (i / teeth) * Math.PI * 2;
-        // 4 points per tooth: rise, top-left, top-right, fall
-        const a1 = baseAngle - toothW;
-        const a2 = baseAngle - toothW * 0.4;
-        const a3 = baseAngle + toothW * 0.4;
-        const a4 = baseAngle + toothW;
-        if (i === 0) ctx.moveTo(x + innerR * Math.cos(a1), y + innerR * Math.sin(a1));
-        else ctx.lineTo(x + innerR * Math.cos(a1), y + innerR * Math.sin(a1));
-        ctx.lineTo(x + outerR * Math.cos(a2), y + outerR * Math.sin(a2));
-        ctx.lineTo(x + outerR * Math.cos(a3), y + outerR * Math.sin(a3));
-        ctx.lineTo(x + innerR * Math.cos(a4), y + innerR * Math.sin(a4));
-      }
-      ctx.closePath();
-      ctx.stroke();
-      // Center hole
-      ctx.beginPath();
-      ctx.arc(x, y, s * 0.25, 0, Math.PI * 2);
-      ctx.stroke();
-      // Center dot
-      ctx.beginPath();
-      ctx.arc(x, y, s * 0.07, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  },
-  {
-    name: 'chip',
-    draw: (ctx, x, y, s) => {
-      const half = s * 0.65;
-      const pinLen = s * 0.32;
-      const pins = 4;
-      const spacing = (half * 1.6) / (pins + 1);
-      // Body
-      ctx.strokeRect(x - half, y - half, half * 2, half * 2);
-      // Notch top-left
-      ctx.beginPath();
-      ctx.arc(x - half + s * 0.2, y - half, s * 0.12, Math.PI, 0);
-      ctx.stroke();
-      // Pins on all 4 sides
-      for (let i = 1; i <= pins; i++) {
-        const offset = -half * 0.8 + i * spacing;
-        // top
-        ctx.beginPath(); ctx.moveTo(x + offset, y - half); ctx.lineTo(x + offset, y - half - pinLen); ctx.stroke();
-        // bottom
-        ctx.beginPath(); ctx.moveTo(x + offset, y + half); ctx.lineTo(x + offset, y + half + pinLen); ctx.stroke();
-        // left
-        ctx.beginPath(); ctx.moveTo(x - half, y + offset); ctx.lineTo(x - half - pinLen, y + offset); ctx.stroke();
-        // right
-        ctx.beginPath(); ctx.moveTo(x + half, y + offset); ctx.lineTo(x + half + pinLen, y + offset); ctx.stroke();
-      }
-      // Inner chip die
-      ctx.strokeRect(x - half * 0.45, y - half * 0.45, half * 0.9, half * 0.9);
-    }
-  },
-  {
-    name: 'circuit',
-    draw: (ctx, x, y, s) => {
-      // PCB trace — L-shaped paths with via dots
-      const traces = [
-        [[x - s, y - s * 0.3], [x - s * 0.4, y - s * 0.3], [x - s * 0.4, y + s * 0.3], [x + s * 0.2, y + s * 0.3]],
-        [[x - s * 0.2, y - s], [x - s * 0.2, y - s * 0.1], [x + s * 0.5, y - s * 0.1], [x + s * 0.5, y + s * 0.5]],
-      ];
-      traces.forEach(pts => {
-        ctx.beginPath();
-        pts.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
-        ctx.stroke();
-        // Via at each end
-        [[pts[0], pts[pts.length - 1]]].flat().forEach(([px, py]) => {
-          ctx.beginPath(); ctx.arc(px, py, s * 0.09, 0, Math.PI * 2); ctx.fill();
-        });
-      });
-    }
-  },
-  {
-    name: 'motor',
-    draw: (ctx, x, y, s) => {
-      // DC Motor — cylinder side view
-      ctx.strokeRect(x - s * 0.55, y - s * 0.45, s * 1.1, s * 0.9);
-      // Shaft right
-      ctx.beginPath(); ctx.moveTo(x + s * 0.55, y); ctx.lineTo(x + s * 1.05, y); ctx.stroke();
-      // Shaft collar
-      ctx.strokeRect(x + s * 0.55, y - s * 0.12, s * 0.15, s * 0.24);
-      // Winding lines inside body
-      for (let i = -1; i <= 1; i++) {
-        ctx.beginPath();
-        ctx.moveTo(x + i * s * 0.22, y - s * 0.32);
-        ctx.lineTo(x + i * s * 0.22, y + s * 0.32);
-        ctx.stroke();
-      }
-      // Terminal wires on top
-      ctx.beginPath(); ctx.moveTo(x - s * 0.2, y - s * 0.45); ctx.lineTo(x - s * 0.2, y - s * 0.75); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x + s * 0.2, y - s * 0.45); ctx.lineTo(x + s * 0.2, y - s * 0.75); ctx.stroke();
-    }
-  },
-  {
-    name: 'resistor',
-    draw: (ctx, x, y, s) => {
-      // Leads
-      ctx.beginPath(); ctx.moveTo(x - s, y); ctx.lineTo(x - s * 0.42, y); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x + s * 0.42, y); ctx.lineTo(x + s, y); ctx.stroke();
-      // Body
-      ctx.strokeRect(x - s * 0.42, y - s * 0.22, s * 0.84, s * 0.44);
-      // Color bands
-      [-0.18, 0, 0.18].forEach(o => {
-        ctx.beginPath();
-        ctx.moveTo(x + o * s, y - s * 0.22);
-        ctx.lineTo(x + o * s, y + s * 0.22);
-        ctx.stroke();
-      });
-      // End cap dots
-      ctx.beginPath(); ctx.arc(x - s, y, s * 0.07, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(x + s, y, s * 0.07, 0, Math.PI * 2); ctx.fill();
-    }
-  },
-  {
-    name: 'arduino',
-    draw: (ctx, x, y, s) => {
-      // Board shape (rounded rect)
-      ctx.beginPath();
-      const bx = x - s * 0.85, by = y - s * 0.6, bw = s * 1.7, bh = s * 1.2, br = s * 0.12;
-      ctx.moveTo(bx + br, by);
-      ctx.lineTo(bx + bw - br, by); ctx.arcTo(bx + bw, by, bx + bw, by + br, br);
-      ctx.lineTo(bx + bw, by + bh - br); ctx.arcTo(bx + bw, by + bh, bx + bw - br, by + bh, br);
-      ctx.lineTo(bx + br, by + bh); ctx.arcTo(bx, by + bh, bx, by + bh - br, br);
-      ctx.lineTo(bx, by + br); ctx.arcTo(bx, by, bx + br, by, br);
-      ctx.closePath(); ctx.stroke();
-      // USB port left
-      ctx.strokeRect(x - s * 1.0, y - s * 0.18, s * 0.18, s * 0.36);
-      // Digital pins top row
-      for (let i = -3; i <= 3; i++) {
-        ctx.beginPath(); ctx.arc(x + i * s * 0.22, y - s * 0.48, s * 0.06, 0, Math.PI * 2); ctx.stroke();
-      }
-      // Analog pins bottom row
-      for (let i = -2; i <= 2; i++) {
-        ctx.beginPath(); ctx.arc(x + i * s * 0.22, y + s * 0.48, s * 0.06, 0, Math.PI * 2); ctx.stroke();
-      }
-      // ATmega chip
-      ctx.strokeRect(x + s * 0.15, y - s * 0.22, s * 0.45, s * 0.44);
-      // Reset button
-      ctx.beginPath(); ctx.arc(x - s * 0.35, y + s * 0.15, s * 0.1, 0, Math.PI * 2); ctx.stroke();
-    }
-  },
-  {
-    name: 'wrench',
-    draw: (ctx, x, y, s) => {
-      // Proper wrench: open-end spanner
-      // Handle — thick diagonal line
-      ctx.save();
-      ctx.lineWidth = s * 0.18;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(x - s * 0.15, y + s * 0.1);
-      ctx.lineTo(x + s * 0.65, y + s * 0.85);
-      ctx.stroke();
-      ctx.restore();
-      // Head — circle with jaw gap
-      ctx.beginPath();
-      ctx.arc(x - s * 0.25, y - s * 0.1, s * 0.42, 0, Math.PI * 2);
-      ctx.stroke();
-      // Jaw opening (two parallel lines cutting into circle)
-      ctx.save();
-      ctx.strokeStyle = 'rgba(8,13,22,1)'; // erase with bg color
-      ctx.lineWidth = s * 0.22;
-      ctx.beginPath();
-      ctx.moveTo(x - s * 0.25, y - s * 0.1);
-      ctx.lineTo(x + s * 0.25, y - s * 0.1);
-      ctx.stroke();
-      ctx.restore();
-      // Redraw jaw lines in icon color
-      ctx.beginPath();
-      ctx.moveTo(x - s * 0.05, y - s * 0.32);
-      ctx.lineTo(x + s * 0.28, y - s * 0.32);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(x - s * 0.05, y + s * 0.12);
-      ctx.lineTo(x + s * 0.28, y + s * 0.12);
-      ctx.stroke();
-    }
-  },
-  {
-    name: 'wifi',
-    draw: (ctx, x, y, s) => {
-      // IoT wireless arcs
-      const cy = y + s * 0.25;
-      [s * 0.85, s * 0.55, s * 0.28].forEach(r => {
-        ctx.beginPath();
-        ctx.arc(x, cy, r, Math.PI + 0.35, -0.35);
-        ctx.stroke();
-      });
-      // Dot
-      ctx.beginPath(); ctx.arc(x, cy, s * 0.09, 0, Math.PI * 2); ctx.fill();
-    }
-  },
-  {
-    name: 'capacitor',
-    draw: (ctx, x, y, s) => {
-      // Electrolytic capacitor — cylinder top view + leads
-      ctx.beginPath(); ctx.moveTo(x - s, y); ctx.lineTo(x - s * 0.3, y); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x + s * 0.3, y); ctx.lineTo(x + s, y); ctx.stroke();
-      // Two parallel plates
-      ctx.beginPath(); ctx.moveTo(x - s * 0.3, y - s * 0.4); ctx.lineTo(x - s * 0.3, y + s * 0.4); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x + s * 0.3, y - s * 0.4); ctx.lineTo(x + s * 0.3, y + s * 0.4); ctx.stroke();
-      // Plus sign on left plate
-      ctx.beginPath(); ctx.moveTo(x - s * 0.55, y - s * 0.15); ctx.lineTo(x - s * 0.55, y + s * 0.15); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x - s * 0.7, y); ctx.lineTo(x - s * 0.4, y); ctx.stroke();
-    }
-  },
-  {
-    name: 'robot_arm',
-    draw: (ctx, x, y, s) => {
-      // Simple 2-link robot arm
-      // Base
-      ctx.strokeRect(x - s * 0.25, y + s * 0.55, s * 0.5, s * 0.2);
-      // Link 1
-      ctx.save(); ctx.translate(x, y + s * 0.55);
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-s * 0.15, -s * 0.55); ctx.lineWidth = s * 0.14; ctx.lineCap = 'round'; ctx.stroke(); ctx.restore();
-      // Joint 1
-      ctx.beginPath(); ctx.arc(x - s * 0.15, y, s * 0.12, 0, Math.PI * 2); ctx.stroke();
-      // Link 2
-      ctx.save(); ctx.lineWidth = s * 0.1; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(x - s * 0.15, y); ctx.lineTo(x + s * 0.4, y - s * 0.5); ctx.stroke(); ctx.restore();
-      // End effector (gripper)
-      ctx.beginPath(); ctx.moveTo(x + s * 0.4, y - s * 0.5); ctx.lineTo(x + s * 0.6, y - s * 0.35); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x + s * 0.4, y - s * 0.5); ctx.lineTo(x + s * 0.6, y - s * 0.65); ctx.stroke();
-    }
-  },
-];
+const EASE = [0.22, 1, 0.36, 1];
 
-function createParticles(W, H) {
-  const count = Math.min(Math.floor((W * H) / 18000), 28);
-  return Array.from({ length: count }, (_, i) => ({
-    x: Math.random() * W,
-    y: Math.random() * H,
-    vx: (Math.random() - 0.5) * 0.3,
-    vy: (Math.random() - 0.5) * 0.3,
-    size: Math.random() * 18 + 14,
-    opacity: Math.random() * 0.35 + 0.18,
-    rotation: Math.random() * Math.PI * 2,
-    rotSpeed: (Math.random() - 0.5) * 0.004,
-    iconIndex: i % ICONS.length,
-  }));
+// One engineered object instead of floating clip-art: a two-link arm drawn
+// like a drawing sheet, with its joint angle and reach marked.
+function ArmSchematic({ reduce }) {
+  const draw = (delay) =>
+    reduce
+      ? { initial: false }
+      : {
+          initial: { pathLength: 0, opacity: 0 },
+          animate: { pathLength: 1, opacity: 1 },
+          transition: { duration: 1.1, delay, ease: EASE },
+        };
+
+  return (
+    <svg
+      viewBox="0 0 540 460"
+      role="img"
+      aria-label="Schematic of a two-link robot arm with joint angle and reach dimensions"
+      className="w-full h-auto text-[#eef0f5] font-mono"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      {/* sheet frame + ground line */}
+      <rect
+        x="1"
+        y="1"
+        width="538"
+        height="458"
+        rx="16"
+        stroke="currentColor"
+        strokeOpacity="0.1"
+      />
+      <path d="M40 410H500" strokeOpacity="0.18" />
+      {Array.from({ length: 12 }).map((_, i) => (
+        <path key={i} d={`M${60 + i * 36} 410l-10 10`} strokeOpacity="0.12" />
+      ))}
+
+      {/* base + pedestal */}
+      <motion.path {...draw(0.1)} d="M180 410V394H340V410" strokeOpacity="0.7" />
+      <motion.path {...draw(0.2)} d="M240 394V352H280V394" strokeOpacity="0.7" />
+
+      {/* link 1 */}
+      <motion.g
+        {...(reduce
+          ? {}
+          : {
+              initial: { opacity: 0 },
+              animate: { opacity: 1 },
+              transition: { duration: 0.6, delay: 0.5 },
+            })}
+      >
+        <rect
+          x="260"
+          y="340"
+          width="205"
+          height="20"
+          rx="10"
+          transform="rotate(-60.9 260 350)"
+          stroke="#6db3f2"
+          strokeOpacity="0.9"
+        />
+        {/* link 2 */}
+        <rect
+          x="360"
+          y="162"
+          width="131"
+          height="16"
+          rx="8"
+          transform="rotate(-8.7 360 170)"
+          strokeOpacity="0.7"
+        />
+        {/* gripper */}
+        <path d="M490 150l18 6v26M490 150l-4 34" strokeOpacity="0.7" />
+      </motion.g>
+
+      {/* joints */}
+      <circle cx="260" cy="350" r="14" stroke="#6db3f2" />
+      <circle cx="260" cy="350" r="4" fill="#6db3f2" stroke="none" />
+      <circle cx="360" cy="170" r="12" strokeOpacity="0.8" />
+      <circle cx="360" cy="170" r="3.5" fill="currentColor" stroke="none" fillOpacity="0.8" />
+
+      {/* joint angle: reference line, arc, label */}
+      <path d="M260 336V236" strokeDasharray="3 5" strokeOpacity="0.35" />
+      <path d="M260 280A70 70 0 0 1 294 289" stroke="#6db3f2" />
+      <text x="248" y="272" textAnchor="end" fill="#6db3f2" stroke="none" fontSize="13">
+        θ1 29.1°
+      </text>
+
+      {/* path the tip follows */}
+      <motion.path
+        {...(reduce
+          ? {}
+          : {
+              initial: { opacity: 0 },
+              animate: { opacity: 1 },
+              transition: { duration: 0.6, delay: 0.9 },
+            })}
+        d="M420 330Q480 260 490 154"
+        strokeDasharray="2 6"
+        strokeOpacity="0.5"
+      />
+
+      {/* tip crosshair + readout */}
+      <path d="M512 150h-44M490 128v44" strokeOpacity="0.28" />
+      <text x="396" y="112" fill="currentColor" fillOpacity="0.7" stroke="none" fontSize="13">
+        x 230.0 y 200.0
+      </text>
+
+      {/* link length dimension */}
+      <path d="M232 340l86-154M226 337l12 6M312 183l12 6" strokeOpacity="0.35" />
+      <text
+        x="224"
+        y="244"
+        fill="currentColor"
+        fillOpacity="0.7"
+        stroke="none"
+        fontSize="13"
+        textAnchor="end"
+      >
+        L1 205
+      </text>
+      <text x="415" y="232" fill="currentColor" fillOpacity="0.7" stroke="none" fontSize="13">
+        L2 131
+      </text>
+    </svg>
+  );
 }
 
 export default function Hero({ data, id }) {
   const titles = useMemo(() => data?.titles || ["Mechatronics Engineer"], [data?.titles]);
+  const reduce = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [index, setIndex] = useState(0);
   const [subIndex, setSubIndex] = useState(0);
   const [reverse, setReverse] = useState(false);
-  const canvasRef = useRef(null);
-  const animFrameRef = useRef(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setMounted(true), 0);
     return () => clearTimeout(timer);
   }, []);
 
-  // Typing effect
+  // Typing effect (shows the full title at once when motion is reduced)
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || reduce) return;
     let timeoutId;
     const currentTitle = titles[index] || "";
     if (subIndex === currentTitle.length + 1 && !reverse) {
@@ -283,148 +161,70 @@ export default function Hero({ data, id }) {
         setIndex((prev) => (prev + 1) % titles.length);
       }, 500);
     } else {
-      timeoutId = setTimeout(() => {
-        setSubIndex((prev) => prev + (reverse ? -1 : 1));
-      }, reverse ? 30 : 75);
+      timeoutId = setTimeout(
+        () => {
+          setSubIndex((prev) => prev + (reverse ? -1 : 1));
+        },
+        reverse ? 30 : 75
+      );
     }
     return () => clearTimeout(timeoutId);
-  }, [subIndex, index, reverse, mounted, titles]);
+  }, [subIndex, index, reverse, mounted, titles, reduce]);
 
-  // Canvas animation
-  useEffect(() => {
-    if (!mounted) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-
-    let W = canvas.width = window.innerWidth;
-    let H = canvas.height = window.innerHeight;
-    let particles = createParticles(W, H);
-
-    const onResize = () => {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      particles = createParticles(W, H);
-    };
-    window.addEventListener('resize', onResize);
-
-    const PRIMARY = 'rgba(52,152,219,';
-
-    const draw = () => {
-      ctx.clearRect(0, 0, W, H);
-
-      // Background
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#080d16');
-      grad.addColorStop(1, '#050a12');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      // Subtle center glow
-      const radial = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.5);
-      radial.addColorStop(0, 'rgba(52,152,219,0.12)');
-      radial.addColorStop(1, 'rgba(52,152,219,0)');
-      ctx.fillStyle = radial;
-      ctx.fillRect(0, 0, W, H);
-
-      // Draw floating mechatronics icons
-      particles.forEach(p => {
-        // Move
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rotation += p.rotSpeed;
-
-        // Wrap around edges
-        if (p.x < -80) p.x = W + 80;
-        if (p.x > W + 80) p.x = -80;
-        if (p.y < -80) p.y = H + 80;
-        if (p.y > H + 80) p.y = -80;
-
-        // Draw icon
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rotation);
-        ctx.strokeStyle = `${PRIMARY}${p.opacity})`;
-        ctx.fillStyle = `${PRIMARY}${p.opacity})`;
-        ctx.lineWidth = 1.2;
-        ICONS[p.iconIndex].draw(ctx, 0, 0, p.size);
-        ctx.restore();
-      });
-
-      // Subtle dot grid overlay
-      ctx.fillStyle = 'rgba(52,152,219,0.07)';
-      const gridSpacing = 40;
-      for (let gx = 0; gx < W; gx += gridSpacing) {
-        for (let gy = 0; gy < H; gy += gridSpacing) {
-          ctx.beginPath();
-          ctx.arc(gx, gy, 1, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // With "reduce motion" on, draw one still frame instead of animating
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        animFrameRef.current = requestAnimationFrame(draw);
-      }
-    };
-
-    draw();
-
-    return () => {
-      cancelAnimationFrame(animFrameRef.current);
-      window.removeEventListener('resize', onResize);
-    };
-  }, [mounted]);
+  const bg =
+    "bg-[#0b0d14] bg-[linear-gradient(rgba(238,240,245,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(238,240,245,0.04)_1px,transparent_1px)] bg-[size:48px_48px]";
 
   if (!mounted) {
-    return <section id={id || "home"} className="h-screen bg-[#080d16]" />;
+    return <section id={id || "home"} className={`min-h-screen ${bg}`} />;
   }
 
   const currentTitle = titles[index] || "";
+  const shownTitle = reduce ? titles[0] || "" : currentTitle.substring(0, subIndex);
+  const rise = (delay) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 12 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.5, delay, ease: EASE },
+        };
 
   return (
     <section
       id={id || "home"}
-      className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-[#080d16]"
+      className={`relative min-h-screen w-full flex items-center overflow-hidden ${bg}`}
     >
-      {/* Animated Canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 z-0 w-full h-full" />
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 pt-28 pb-16 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-8 items-center">
+        <div>
+          <motion.p {...rise(0)} className="font-mono text-sm text-[#a3a9b8] mb-5">
+            Mechatronics · Robotics · Automation
+          </motion.p>
 
-      {/* Content */}
-      <div className="relative z-10 text-center px-6 max-w-5xl">
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 tracking-tight text-white leading-[1.1] sm:leading-none"
-        >
-          <span className="font-semibold opacity-80">Hi, I am</span>{' '}
-          <span className="text-white">{data?.name || 'Engr. Khubaib Salman'}</span>
-        </motion.h1>
+          <motion.h1
+            {...rise(0.08)}
+            className="text-[2.5rem] sm:text-6xl lg:text-7xl font-medium text-[#eef0f5] leading-[1.05] tracking-[-0.03em] text-balance"
+          >
+            {data?.name || "Engr. Khubaib Salman"}
+          </motion.h1>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-white mb-8 h-8 md:h-12 leading-tight tracking-tight"
-        >
-          <span className="font-semibold opacity-70">I am a</span>{' '}
-          <span className="text-red-400">{currentTitle.substring(0, subIndex)}</span>
-          <span className="inline-block w-1 h-5 md:h-8 ml-1 bg-white animate-pulse align-middle" />
-        </motion.div>
+          <motion.p
+            {...rise(0.16)}
+            className="mt-6 text-lg sm:text-xl text-[#a3a9b8] min-h-[3.5rem] sm:min-h-[1.75rem] leading-7"
+          >
+            <span className="text-[#6db3f2]">{shownTitle}</span>
+            <span
+              aria-hidden="true"
+              className="inline-block w-0.5 h-5 ml-1 bg-[#6db3f2] align-middle"
+            />
+          </motion.p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1 }}
-        >
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <motion.div {...rise(0.24)} className="mt-10 flex flex-col sm:flex-row gap-3">
             {data?.showResume !== false && (
               <a
                 href={data?.cvPath || "/Khubaib_Salman_CV.pdf"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary text-xs sm:text-sm px-8 sm:px-10 py-3 rounded-xl shadow-lg inline-flex items-center justify-center font-semibold transition-all hover:scale-105 active:scale-95"
+                className="btn-primary h-12 px-6 text-sm inline-flex items-center justify-center active:scale-[0.98]"
               >
                 View resume
               </a>
@@ -433,20 +233,26 @@ export default function Hero({ data, id }) {
               <a
                 href={data?.cvPath || "/Khubaib_Salman_CV.pdf"}
                 download="Khubaib_Salman_CV.pdf"
-                className="text-xs sm:text-sm px-8 sm:px-10 py-3 rounded-xl border-2 border-white/30 hover:border-primary text-white/80 hover:text-primary inline-flex items-center justify-center font-semibold transition-all hover:scale-105 active:scale-95"
+                className="h-12 px-6 text-sm font-medium rounded-lg border border-white/15 bg-white/[0.04] text-[#eef0f5] hover:bg-white/[0.09] inline-flex items-center justify-center transition-colors active:scale-[0.98]"
               >
-                Download CV ↓
+                Download CV
               </a>
             )}
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Scroll Down Hint */}
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce opacity-80">
-        <div className="w-6 h-10 border-[2.5px] border-primary rounded-full flex justify-center pt-2">
-          <div className="w-1 h-2 bg-primary rounded-full" />
+          </motion.div>
         </div>
+
+        <motion.div
+          {...(reduce
+            ? {}
+            : {
+                initial: { opacity: 0 },
+                animate: { opacity: 1 },
+                transition: { duration: 0.6, delay: 0.2 },
+              })}
+          className="w-full max-w-lg mx-auto lg:max-w-none"
+        >
+          <ArmSchematic reduce={reduce} />
+        </motion.div>
       </div>
     </section>
   );

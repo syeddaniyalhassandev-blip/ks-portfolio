@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
-import { ADDABLE_TYPES, metaFor } from './config';
+import { useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
+import { ADDABLE_TYPES, metaFor } from "./config";
 
 export default function AddSectionDialog({ open, onClose, onPick }) {
   useEffect(() => {
     if (!open) return;
-    const onKey = (e) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    const onKey = (e) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
   return (
@@ -34,20 +34,21 @@ export default function AddSectionDialog({ open, onClose, onPick }) {
             transition={{ duration: 0.18 }}
             className="relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-5">
+            <div className="flex items-start justify-between gap-4 border-b border-neutral-200 px-5 py-5">
               <div>
-                <h2 id="add-section-title" className="text-base font-semibold text-gray-900">
+                <h2 id="add-section-title" className="text-base font-semibold text-neutral-900">
                   Add a section
                 </h2>
-                <p className="mt-0.5 text-sm text-gray-500">
-                  Pick what you want to add. It goes at the end of your page — you can drag it anywhere afterwards.
+                <p className="mt-0.5 text-sm text-neutral-500">
+                  Pick what you want to add. It goes at the end of your page — you can drag it
+                  anywhere afterwards.
                 </p>
               </div>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={onClose}
-                className="cursor-pointer rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                className="cursor-pointer rounded-lg p-2 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
               >
                 <X size={20} />
               </button>
@@ -62,14 +63,16 @@ export default function AddSectionDialog({ open, onClose, onPick }) {
                     key={type}
                     type="button"
                     onClick={() => onPick(type)}
-                    className="flex cursor-pointer items-start gap-3.5 rounded-xl border border-gray-200 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
+                    className="flex cursor-pointer items-start gap-3.5 rounded-xl border border-neutral-200 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
                   >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <Icon size={20} />
                     </span>
                     <span>
-                      <span className="block font-semibold text-gray-900">{meta.label}</span>
-                      <span className="mt-0.5 block text-sm leading-snug text-gray-500">{meta.help}</span>
+                      <span className="block font-semibold text-neutral-900">{meta.label}</span>
+                      <span className="mt-0.5 block text-sm leading-snug text-neutral-500">
+                        {meta.help}
+                      </span>
                     </span>
                   </button>
                 );

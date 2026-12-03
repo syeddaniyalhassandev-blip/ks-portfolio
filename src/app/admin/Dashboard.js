@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ArrowDown, ArrowUp, Eye, Pencil, Trash2 } from 'lucide-react';
-import { usePortfolio } from '@/hooks/usePortfolio';
-import { metaFor, defaultDataFor } from './config';
-import { UploadContext, TextField } from './fields';
-import SidebarNav from './SidebarNav';
-import Header from './Header';
-import DashboardHome from './DashboardHome';
-import SectionEditor from './SectionEditors';
-import Preview from './Preview';
-import AddSectionDialog from './AddSectionDialog';
-import { changesToHtml, sectionName, summarizeChanges } from './changes';
-import { confirmDialog, toast } from './notify';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AlertCircle, ArrowDown, ArrowUp, Eye, Pencil, Trash2 } from "lucide-react";
+import { usePortfolio } from "@/hooks/usePortfolio";
+import { metaFor, defaultDataFor } from "./config";
+import { UploadContext, TextField } from "./fields";
+import SidebarNav from "./SidebarNav";
+import Header from "./Header";
+import DashboardHome from "./DashboardHome";
+import SectionEditor from "./SectionEditors";
+import Preview from "./Preview";
+import AddSectionDialog from "./AddSectionDialog";
+import { changesToHtml, sectionName, summarizeChanges } from "./changes";
+import { confirmDialog, toast } from "./notify";
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
@@ -20,11 +20,11 @@ export default function Dashboard({ onLogout }) {
   const { data, error, refetch } = usePortfolio();
   const [sections, setSections] = useState(null);
   const [activeId, setActiveId] = useState(null); // null = dashboard home
-  const [tab, setTab] = useState('edit');
+  const [tab, setTab] = useState("edit");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [publishing, setPublishing] = useState(false);
-  const [publishStatus, setPublishStatus] = useState('');
+  const [publishStatus, setPublishStatus] = useState("");
   const files = useRef({}); // preview URL -> File, uploaded when you publish
 
   /* ---------- load ---------- */
@@ -64,7 +64,7 @@ export default function Dashboard({ onLogout }) {
 
   const go = (id) => {
     setActiveId(id);
-    setTab('edit');
+    setTab("edit");
     setSidebarOpen(false);
   };
 
@@ -85,8 +85,8 @@ export default function Dashboard({ onLogout }) {
   const removeSection = async (target) => {
     const ok = await confirmDialog({
       title: `Remove “${sectionName(target)}” from your site?`,
-      text: 'The section and everything in it will be removed when you publish. You can still discard your changes before then.',
-      confirmText: 'Remove section',
+      text: "The section and everything in it will be removed when you publish. You can still discard your changes before then.",
+      confirmText: "Remove section",
       danger: true,
     });
     if (!ok) return;
@@ -96,13 +96,20 @@ export default function Dashboard({ onLogout }) {
 
   const addSection = (type) => {
     const id = `${type.toLowerCase()}_${Date.now()}`;
-    const next = [...sections, { id, type, navTitle: metaFor(type).label, data: defaultDataFor(type) }];
+    const next = [
+      ...sections,
+      { id, type, navTitle: metaFor(type).label, data: defaultDataFor(type) },
+    ];
     setSections(next);
     setActiveId(id);
-    setTab('edit');
+    setTab("edit");
     setAddOpen(false);
     setSidebarOpen(false);
-    toast('success', `${metaFor(type).label} added`, 'It’s at the end of your page. Drag it to move it.');
+    toast(
+      "success",
+      `${metaFor(type).label} added`,
+      "It’s at the end of your page. Drag it to move it."
+    );
   };
 
   /* ---------- publish / discard / logout ---------- */
@@ -112,10 +119,10 @@ export default function Dashboard({ onLogout }) {
     if (changes.isEmpty) return;
 
     const ok = await confirmDialog({
-      title: 'Publish these changes?',
+      title: "Publish these changes?",
       html: `<p style="margin:0;color:#4b5563">They will go live on your website straight away.</p>${changesToHtml(changes)}`,
-      confirmText: 'Publish',
-      cancelText: 'Not yet',
+      confirmText: "Publish",
+      cancelText: "Not yet",
     });
     if (!ok) return;
 
@@ -126,9 +133,9 @@ export default function Dashboard({ onLogout }) {
       // find every file picked from this computer
       const slots = [];
       const walk = (node) => {
-        if (!node || typeof node !== 'object') return;
+        if (!node || typeof node !== "object") return;
         Object.entries(node).forEach(([key, value]) => {
-          if (typeof value === 'string' && value.startsWith('blob:')) slots.push({ node, key });
+          if (typeof value === "string" && value.startsWith("blob:")) slots.push({ node, key });
           else walk(value);
         });
       };
@@ -139,14 +146,19 @@ export default function Dashboard({ onLogout }) {
       const uploaded = {};
       for (let i = 0; i < urls.length; i++) {
         const file = files.current[urls[i]];
-        if (!file) throw new Error('One of the files you picked is no longer available. Please choose it again.');
+        if (!file)
+          throw new Error(
+            "One of the files you picked is no longer available. Please choose it again."
+          );
         setPublishStatus(`Uploading ${i + 1} of ${urls.length}…`);
         const body = new FormData();
-        body.append('file', file);
-        const res = await fetch('/api/upload', { method: 'POST', body });
+        body.append("file", file);
+        const res = await fetch("/api/upload", { method: "POST", body });
         if (!res.ok) {
           const msg = (await res.json().catch(() => ({}))).error;
-          throw new Error(msg ? `Couldn’t upload “${file.name}”: ${msg}` : `Couldn’t upload “${file.name}”.`);
+          throw new Error(
+            msg ? `Couldn’t upload “${file.name}”: ${msg}` : `Couldn’t upload “${file.name}”.`
+          );
         }
         uploaded[urls[i]] = (await res.json()).url;
       }
@@ -154,53 +166,53 @@ export default function Dashboard({ onLogout }) {
         node[key] = uploaded[node[key]];
       });
 
-      setPublishStatus('Publishing…');
-      const res = await fetch('/api/portfolio', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      setPublishStatus("Publishing…");
+      const res = await fetch("/api/portfolio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sections: finalSections }),
       });
       if (!res.ok) {
         const msg = (await res.json().catch(() => ({}))).error;
-        throw new Error(msg || 'The server couldn’t save your changes.');
+        throw new Error(msg || "The server couldn’t save your changes.");
       }
 
       releaseFiles();
       await refetch();
-      toast('success', 'Published', 'Your website is up to date.');
+      toast("success", "Published", "Your website is up to date.");
     } catch (err) {
       console.error(err);
-      toast('error', 'Couldn’t publish', err.message);
+      toast("error", "Couldn’t publish", err.message);
     } finally {
       setPublishing(false);
-      setPublishStatus('');
+      setPublishStatus("");
     }
   };
 
   const discard = async () => {
     const ok = await confirmDialog({
-      title: 'Discard your changes?',
-      text: 'Everything you changed since the last publish will be lost.',
-      confirmText: 'Discard changes',
+      title: "Discard your changes?",
+      text: "Everything you changed since the last publish will be lost.",
+      confirmText: "Discard changes",
       danger: true,
     });
     if (!ok) return;
     releaseFiles();
     setSections(clone(published));
-    toast('info', 'Changes discarded');
+    toast("info", "Changes discarded");
   };
 
   const logout = async () => {
     if (isDirty) {
       const ok = await confirmDialog({
-        title: 'Sign out without publishing?',
-        text: 'You have changes that aren’t published yet. They will be lost.',
-        confirmText: 'Sign out anyway',
+        title: "Sign out without publishing?",
+        text: "You have changes that aren’t published yet. They will be lost.",
+        confirmText: "Sign out anyway",
         danger: true,
       });
       if (!ok) return;
     }
-    await fetch('/api/auth', { method: 'DELETE' });
+    await fetch("/api/auth", { method: "DELETE" });
     onLogout();
   };
 
@@ -211,34 +223,36 @@ export default function Dashboard({ onLogout }) {
   });
   useEffect(() => {
     const onKey = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         publishRef.current();
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
   useEffect(() => {
     if (!isDirty) return;
     const warn = (e) => {
       e.preventDefault();
-      e.returnValue = '';
+      e.returnValue = "";
     };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
   }, [isDirty]);
 
   /* ---------- loading / error ---------- */
   if (!sections) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gray-50 p-6 text-center">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-neutral-50 p-6 text-center">
         {error ? (
           <>
             <AlertCircle className="text-red-500" size={32} />
             <div>
-              <h1 className="text-base font-semibold text-gray-900">We couldn’t load your portfolio</h1>
-              <p className="mt-1 text-sm text-gray-500">{error}</p>
+              <h1 className="text-base font-semibold text-neutral-900">
+                We couldn’t load your portfolio
+              </h1>
+              <p className="mt-1 text-sm text-neutral-500">{error}</p>
             </div>
             <button
               type="button"
@@ -251,7 +265,7 @@ export default function Dashboard({ onLogout }) {
         ) : (
           <>
             <div className="h-9 w-9 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            <p className="text-sm text-gray-500">Loading your portfolio…</p>
+            <p className="text-sm text-neutral-500">Loading your portfolio…</p>
           </>
         )}
       </main>
@@ -259,16 +273,19 @@ export default function Dashboard({ onLogout }) {
   }
 
   const meta = active ? metaFor(active.type) : null;
-  const isHero = active?.type === 'Hero';
+  const isHero = active?.type === "Hero";
   const crumbs = active
-    ? [{ label: 'Dashboard', onClick: () => go(null) }, { label: sectionName(active) }]
-    : [{ label: 'Dashboard' }];
+    ? [{ label: "Dashboard", onClick: () => go(null) }, { label: sectionName(active) }]
+    : [{ label: "Dashboard" }];
 
   return (
     <UploadContext.Provider value={registerFile}>
-      <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-900">
+      <div className="flex h-screen overflow-hidden bg-neutral-100 text-neutral-900">
         {sidebarOpen && (
-          <div className="fixed inset-0 z-40 bg-slate-900/50 md:hidden" onClick={() => setSidebarOpen(false)} />
+          <div
+            className="fixed inset-0 z-40 bg-neutral-900/50 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
         )}
 
         <SidebarNav
@@ -308,14 +325,20 @@ export default function Dashboard({ onLogout }) {
               <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 pb-24 sm:px-5 sm:py-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="max-w-2xl">
-                    <h1 className="text-xl font-bold text-slate-900">{sectionName(active)}</h1>
-                    <p className="mt-1 text-slate-500">{meta.help}</p>
+                    <h1 className="text-xl font-semibold text-neutral-900">
+                      {sectionName(active)}
+                    </h1>
+                    <p className="mt-1 text-neutral-500">{meta.help}</p>
                   </div>
 
-                  <div role="tablist" aria-label="View" className="inline-flex rounded-lg bg-slate-200/70 p-1">
+                  <div
+                    role="tablist"
+                    aria-label="View"
+                    className="inline-flex rounded-lg bg-neutral-200/70 p-1"
+                  >
                     {[
-                      { id: 'edit', label: 'Edit', icon: Pencil },
-                      { id: 'preview', label: 'Preview', icon: Eye },
+                      { id: "edit", label: "Edit", icon: Pencil },
+                      { id: "preview", label: "Preview", icon: Eye },
                     ].map((t) => (
                       <button
                         key={t.id}
@@ -324,7 +347,9 @@ export default function Dashboard({ onLogout }) {
                         aria-selected={tab === t.id}
                         onClick={() => setTab(t.id)}
                         className={`flex cursor-pointer items-center gap-1.5 rounded-md px-4 py-1.5 text-sm font-semibold transition ${
-                          tab === t.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                          tab === t.id
+                            ? "bg-white text-neutral-900 shadow-sm"
+                            : "text-neutral-600 hover:text-neutral-900"
                         }`}
                       >
                         <t.icon size={15} />
@@ -334,14 +359,16 @@ export default function Dashboard({ onLogout }) {
                   </div>
                 </div>
 
-                {tab === 'preview' ? (
+                {tab === "preview" ? (
                   <Preview section={active} />
                 ) : (
                   <>
                     <SectionEditor section={active} onChange={(d) => patchActive({ data: d })} />
 
-                    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-                      <h2 className="mb-4 text-base font-semibold text-slate-900">Menu & position</h2>
+                    <section className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-6">
+                      <h2 className="mb-4 text-base font-semibold text-neutral-900">
+                        Menu & position
+                      </h2>
                       <TextField
                         label="Name in the menu"
                         help="How this section is named in the top menu of your site."
@@ -354,7 +381,7 @@ export default function Dashboard({ onLogout }) {
                           type="button"
                           onClick={() => moveSection(activeIndex, -1)}
                           disabled={activeIndex === 0}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 px-3.5 py-2 text-sm font-medium text-neutral-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <ArrowUp size={15} />
                           Move up
@@ -363,15 +390,15 @@ export default function Dashboard({ onLogout }) {
                           type="button"
                           onClick={() => moveSection(activeIndex, 1)}
                           disabled={activeIndex === sections.length - 1}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 px-3.5 py-2 text-sm font-medium text-neutral-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <ArrowDown size={15} />
                           Move down
                         </button>
                       </div>
 
-                      <details className="mt-6 border-t border-slate-100 pt-4">
-                        <summary className="cursor-pointer select-none text-sm font-medium text-slate-500 hover:text-slate-800">
+                      <details className="mt-6 border-t border-neutral-100 pt-4">
+                        <summary className="cursor-pointer select-none text-sm font-medium text-neutral-500 hover:text-neutral-800">
                           Advanced
                         </summary>
                         <div className="mt-4 space-y-5">
@@ -379,7 +406,9 @@ export default function Dashboard({ onLogout }) {
                             label="Link ID"
                             help={`The part of the web address that jumps to this section: yoursite.com/#${active.id}. Only change it if you know why — existing links to this section will stop working.`}
                             value={active.id}
-                            onChange={(v) => patchActive({ id: v.toLowerCase().replace(/[^a-z0-9-_]/g, '') })}
+                            onChange={(v) =>
+                              patchActive({ id: v.toLowerCase().replace(/[^a-z0-9-_]/g, "") })
+                            }
                           />
                           {!isHero && (
                             <button

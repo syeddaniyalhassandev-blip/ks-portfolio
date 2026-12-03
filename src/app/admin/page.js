@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import LoginScreen from './LoginScreen';
-import Dashboard from './Dashboard';
+import { useEffect, useState } from "react";
+import LoginScreen from "./LoginScreen";
+import Dashboard from "./Dashboard";
 
 export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    fetch('/api/auth')
+    fetch("/api/auth")
       .then((r) => r.json())
       .then((d) => setAuthed(Boolean(d.authenticated)))
       .catch(() => {})
@@ -19,7 +19,7 @@ export default function AdminPage() {
   let content;
   if (checking) {
     content = (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50">
+      <main className="flex min-h-screen items-center justify-center bg-neutral-50">
         <div className="h-9 w-9 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       </main>
     );

@@ -1,9 +1,18 @@
-'use client';
+"use client";
 
-import { createContext, useContext, useId, useRef, useState } from 'react';
-import Image from 'next/image';
-import { FileText, ImagePlus, Plus, Trash2, UploadCloud, X, ArrowUp, ArrowDown } from 'lucide-react';
-import { toast } from './notify';
+import { createContext, useContext, useId, useRef, useState } from "react";
+import Image from "next/image";
+import {
+  FileText,
+  ImagePlus,
+  Plus,
+  Trash2,
+  UploadCloud,
+  X,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
+import { toast } from "./notify";
 
 /* ------------------------------------------------------------------ */
 /* Uploads                                                             */
@@ -21,40 +30,44 @@ function useRegisterFile() {
     if (!file) return null;
     if (file.size > MAX_UPLOAD_BYTES) {
       const mb = (file.size / 1024 / 1024).toFixed(1);
-      toast('error', 'That file is too big', `“${file.name}” is ${mb} MB. The limit is 4 MB. Try a smaller or compressed version.`);
+      toast(
+        "error",
+        "That file is too big",
+        `“${file.name}” is ${mb} MB. The limit is 4 MB. Try a smaller or compressed version.`
+      );
       return null;
     }
     return ctx ? ctx(file) : null;
   };
 }
 
-const isImageUrl = (url = '') =>
-  url.startsWith('blob:') || /\.(jpe?g|png|gif|webp|svg|avif|jfif)(\?.*)?$/i.test(url);
+const isImageUrl = (url = "") =>
+  url.startsWith("blob:") || /\.(jpe?g|png|gif|webp|svg|avif|jfif)(\?.*)?$/i.test(url);
 
 /* ------------------------------------------------------------------ */
 /* Layout                                                              */
 /* ------------------------------------------------------------------ */
 
 export const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20';
+  "w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
 
-export function Field({ label, help, htmlFor, children, className = '' }) {
+export function Field({ label, help, htmlFor, children, className = "" }) {
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-gray-800">
+        <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-neutral-800">
           {label}
         </label>
       )}
       {children}
-      {help && <p className="mt-1.5 text-sm text-gray-500">{help}</p>}
+      {help && <p className="mt-1.5 text-sm text-neutral-500">{help}</p>}
     </div>
   );
 }
 
 export function Card({ title, description, icon: Icon, children, actions }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    <section className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-6">
       {(title || actions) && (
         <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -64,8 +77,8 @@ export function Card({ title, description, icon: Icon, children, actions }) {
               </span>
             )}
             <div>
-              <h2 className="text-base font-semibold text-gray-900">{title}</h2>
-              {description && <p className="mt-0.5 text-sm text-gray-500">{description}</p>}
+              <h2 className="text-base font-semibold text-neutral-900">{title}</h2>
+              {description && <p className="mt-0.5 text-sm text-neutral-500">{description}</p>}
             </div>
           </div>
           {actions}
@@ -80,14 +93,14 @@ export function Card({ title, description, icon: Icon, children, actions }) {
 /* Simple inputs                                                       */
 /* ------------------------------------------------------------------ */
 
-export function TextField({ label, help, value, onChange, placeholder, type = 'text', className }) {
+export function TextField({ label, help, value, onChange, placeholder, type = "text", className }) {
   const id = useId();
   return (
     <Field label={label} help={help} htmlFor={id} className={className}>
       <input
         id={id}
         type={type}
-        value={value || ''}
+        value={value || ""}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={inputClass}
@@ -103,7 +116,7 @@ export function TextAreaField({ label, help, value, onChange, placeholder, rows 
       <textarea
         id={id}
         rows={rows}
-        value={value || ''}
+        value={value || ""}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={`${inputClass} leading-relaxed`}
@@ -135,10 +148,10 @@ export function SelectField({ label, help, value, onChange, options, className }
 export function Toggle({ label, help, checked, onChange }) {
   const id = useId();
   return (
-    <div className="flex items-start justify-between gap-4 rounded-xl border border-gray-200 bg-gray-50/60 p-4">
+    <div className="flex items-start justify-between gap-4 rounded-xl border border-neutral-200 bg-neutral-50/60 p-4">
       <label htmlFor={id} className="cursor-pointer">
-        <span className="block text-sm font-semibold text-gray-900">{label}</span>
-        {help && <span className="mt-0.5 block text-sm text-gray-500">{help}</span>}
+        <span className="block text-sm font-semibold text-neutral-900">{label}</span>
+        {help && <span className="mt-0.5 block text-sm text-neutral-500">{help}</span>}
       </label>
       <button
         id={id}
@@ -147,12 +160,12 @@ export function Toggle({ label, help, checked, onChange }) {
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
-          checked ? 'bg-primary' : 'bg-gray-300'
+          checked ? "bg-primary" : "bg-neutral-300"
         }`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
-            checked ? 'left-5.5' : 'left-0.5'
+          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-colors ${
+            checked ? "left-5.5" : "left-0.5"
           }`}
         />
       </button>
@@ -166,23 +179,26 @@ export function Toggle({ label, help, checked, onChange }) {
 
 export function TagsField({ label, help, value = [], onChange, placeholder, className }) {
   const id = useId();
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState("");
   const tags = Array.isArray(value) ? value : [];
 
   const add = (raw) => {
-    const parts = raw.split(',').map((s) => s.trim()).filter(Boolean);
+    const parts = raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
     if (parts.length === 0) return;
     const next = [...tags];
     parts.forEach((p) => {
       if (!next.some((t) => t.toLowerCase() === p.toLowerCase())) next.push(p);
     });
     onChange(next);
-    setDraft('');
+    setDraft("");
   };
 
   return (
     <Field label={label} help={help} htmlFor={id} className={className}>
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-300 bg-white p-2 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-300 bg-white p-2 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
         {tags.map((tag) => (
           <span
             key={tag}
@@ -202,18 +218,20 @@ export function TagsField({ label, help, value = [], onChange, placeholder, clas
         <input
           id={id}
           value={draft}
-          onChange={(e) => (e.target.value.endsWith(',') ? add(e.target.value) : setDraft(e.target.value))}
+          onChange={(e) =>
+            e.target.value.endsWith(",") ? add(e.target.value) : setDraft(e.target.value)
+          }
           onKeyDown={(e) => {
-            if (e.key === 'Enter') {
+            if (e.key === "Enter") {
               e.preventDefault();
               add(draft);
-            } else if (e.key === 'Backspace' && !draft && tags.length) {
+            } else if (e.key === "Backspace" && !draft && tags.length) {
               onChange(tags.slice(0, -1));
             }
           }}
           onBlur={() => add(draft)}
-          placeholder={tags.length ? 'Add another…' : placeholder}
-          className="min-w-32 flex-1 bg-transparent px-1.5 py-1 text-sm outline-none placeholder:text-gray-400"
+          placeholder={tags.length ? "Add another…" : placeholder}
+          className="min-w-32 flex-1 bg-transparent px-1.5 py-1 text-sm outline-none placeholder:text-neutral-400"
         />
       </div>
     </Field>
@@ -230,7 +248,7 @@ export function StringListField({
   value = [],
   onChange,
   multiline = false,
-  itemLabel = 'item',
+  itemLabel = "item",
   addLabel,
   placeholder,
   className,
@@ -272,7 +290,11 @@ export function StringListField({
               )}
             </div>
             <div className="flex flex-col">
-              <IconButton label={`Move ${itemLabel} ${i + 1} up`} onClick={() => move(i, -1)} disabled={i === 0}>
+              <IconButton
+                label={`Move ${itemLabel} ${i + 1} up`}
+                onClick={() => move(i, -1)}
+                disabled={i === 0}
+              >
                 <ArrowUp size={15} />
               </IconButton>
               <IconButton
@@ -291,8 +313,8 @@ export function StringListField({
       </ul>
       <button
         type="button"
-        onClick={() => onChange([...items, ''])}
-        className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-gray-300 px-3.5 py-2 text-sm font-medium text-gray-600 transition hover:border-primary hover:text-primary"
+        onClick={() => onChange([...items, ""])}
+        className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-neutral-300 px-3.5 py-2 text-sm font-medium text-neutral-600 transition hover:border-primary hover:text-primary"
       >
         <Plus size={16} />
         {addLabel || `Add ${itemLabel}`}
@@ -309,8 +331,10 @@ export function IconButton({ label, onClick, disabled, danger, children }) {
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition disabled:cursor-not-allowed disabled:opacity-30 ${
-        danger ? 'hover:bg-red-50 hover:text-red-600' : 'hover:bg-gray-100 hover:text-gray-700'
+      className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-neutral-400 transition disabled:cursor-not-allowed disabled:opacity-30 ${
+        danger
+          ? "hover:bg-red-50 hover:text-red-600"
+          : "hover:bg-neutral-100 hover:text-neutral-700"
       }`}
     >
       {children}
@@ -327,7 +351,7 @@ export function ImageField({
   help,
   value,
   onChange,
-  accept = 'image/*',
+  accept = "image/*",
   allowPdf = false,
   noun,
   className,
@@ -336,15 +360,15 @@ export function ImageField({
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const id = useId();
-  const acceptAttr = allowPdf ? 'image/*,.pdf' : accept;
-  const what = noun || (allowPdf ? 'a photo or PDF' : 'a photo');
+  const acceptAttr = allowPdf ? "image/*,.pdf" : accept;
+  const what = noun || (allowPdf ? "a photo or PDF" : "a photo");
 
   const pick = (file) => {
     const url = register(file);
     if (url) onChange(url);
   };
 
-  const isPending = value?.startsWith('blob:');
+  const isPending = value?.startsWith("blob:");
 
   return (
     <Field label={label} help={help} htmlFor={id} className={className}>
@@ -356,14 +380,14 @@ export function ImageField({
         className="sr-only"
         onChange={(e) => {
           pick(e.target.files?.[0]);
-          e.target.value = '';
+          e.target.value = "";
         }}
       />
 
       {value ? (
-        <div className="flex items-center gap-4 rounded-xl border border-gray-200 bg-gray-50/60 p-3">
+        <div className="flex items-center gap-4 rounded-xl border border-neutral-200 bg-neutral-50/60 p-3">
           {isImageUrl(value) ? (
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-neutral-200 bg-white">
               <Image src={value} alt="" fill className="object-contain" unoptimized />
             </div>
           ) : (
@@ -372,20 +396,24 @@ export function ImageField({
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-gray-900">
-              {isPending ? 'New file — uploads when you publish' : isImageUrl(value) ? 'Photo added' : 'File added'}
+            <p className="text-sm font-medium text-neutral-900">
+              {isPending
+                ? "New file — uploads when you publish"
+                : isImageUrl(value)
+                  ? "Photo added"
+                  : "File added"}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                className="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:border-primary hover:text-primary"
+                className="cursor-pointer rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:border-primary hover:text-primary"
               >
                 Replace
               </button>
               <button
                 type="button"
-                onClick={() => onChange('')}
+                onClick={() => onChange("")}
                 className="cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
               >
                 Remove
@@ -395,7 +423,7 @@ export function ImageField({
                   href={value}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-500 transition hover:text-primary"
+                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-500 transition hover:text-primary"
                 >
                   Open ↗
                 </a>
@@ -418,22 +446,24 @@ export function ImageField({
             pick(e.dataTransfer.files?.[0]);
           }}
           className={`flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-6 text-center transition ${
-            dragging ? 'border-primary bg-primary/5' : 'border-gray-300 bg-gray-50/50 hover:border-primary hover:bg-primary/5'
+            dragging
+              ? "border-primary bg-primary/5"
+              : "border-neutral-300 bg-neutral-50/50 hover:border-primary hover:bg-primary/5"
           }`}
         >
-          <UploadCloud size={24} className="text-gray-400" />
-          <span className="text-sm font-medium text-gray-700">
-            Click to choose {what}
-          </span>
-          <span className="text-sm text-gray-500">or drag it here · up to 4 MB</span>
+          <UploadCloud size={24} className="text-neutral-400" />
+          <span className="text-sm font-medium text-neutral-700">Click to choose {what}</span>
+          <span className="text-sm text-neutral-500">or drag it here · up to 4 MB</span>
         </button>
       )}
 
-      <details className="mt-2 text-sm text-gray-500">
-        <summary className="cursor-pointer select-none hover:text-gray-700">Use a web link instead</summary>
+      <details className="mt-2 text-sm text-neutral-500">
+        <summary className="cursor-pointer select-none hover:text-neutral-700">
+          Use a web link instead
+        </summary>
         <input
           aria-label="Image link"
-          value={value && !isPending ? value : ''}
+          value={value && !isPending ? value : ""}
           onChange={(e) => onChange(e.target.value.trim())}
           placeholder="https://…"
           className={`${inputClass} mt-2`}
@@ -479,12 +509,15 @@ export function ImagesField({ label, help, value = [], onChange, className }) {
         className="sr-only"
         onChange={(e) => {
           addFiles(e.target.files);
-          e.target.value = '';
+          e.target.value = "";
         }}
       />
       <ul className="flex flex-wrap gap-3">
         {images.map((url, i) => (
-          <li key={`${url}-${i}`} className="group relative h-28 w-28 overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
+          <li
+            key={`${url}-${i}`}
+            className="group relative h-28 w-28 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100"
+          >
             <Image src={url} alt={`Photo ${i + 1}`} fill className="object-cover" unoptimized />
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-linear-to-t from-black/70 to-transparent px-1.5 pb-1.5 pt-6 opacity-100 sm:opacity-0 sm:transition sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
               <div className="flex gap-0.5">
@@ -493,7 +526,7 @@ export function ImagesField({ label, help, value = [], onChange, className }) {
                   aria-label={`Move photo ${i + 1} earlier`}
                   onClick={() => move(i, -1)}
                   disabled={i === 0}
-                  className="cursor-pointer rounded bg-white/90 px-1.5 text-sm font-bold text-gray-800 disabled:opacity-40"
+                  className="cursor-pointer rounded bg-white/90 px-1.5 text-sm font-semibold text-neutral-800 disabled:opacity-40"
                 >
                   ←
                 </button>
@@ -502,7 +535,7 @@ export function ImagesField({ label, help, value = [], onChange, className }) {
                   aria-label={`Move photo ${i + 1} later`}
                   onClick={() => move(i, 1)}
                   disabled={i === images.length - 1}
-                  className="cursor-pointer rounded bg-white/90 px-1.5 text-sm font-bold text-gray-800 disabled:opacity-40"
+                  className="cursor-pointer rounded bg-white/90 px-1.5 text-sm font-semibold text-neutral-800 disabled:opacity-40"
                 >
                   →
                 </button>
@@ -522,7 +555,7 @@ export function ImagesField({ label, help, value = [], onChange, className }) {
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex h-28 w-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50/50 text-sm font-medium text-gray-600 transition hover:border-primary hover:bg-primary/5 hover:text-primary"
+            className="flex h-28 w-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50/50 text-sm font-medium text-neutral-600 transition hover:border-primary hover:bg-primary/5 hover:text-primary"
           >
             <ImagePlus size={22} />
             Add photos
