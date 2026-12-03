@@ -179,10 +179,6 @@ export default function Hero({ data, id }) {
 
   const bg = "bg-[#0b0d14]";
 
-  if (!mounted) {
-    return <section id={id || "home"} className={`min-h-screen ${bg}`} />;
-  }
-
   const currentTitle = titles[index] || "";
   const shownTitle = reduce ? titles[0] || "" : currentTitle.substring(0, subIndex);
   const rise = (delay) =>
@@ -212,7 +208,10 @@ export default function Hero({ data, id }) {
             {...rise(0.16)}
             className="mt-6 text-lg sm:text-xl text-[#a3a9b8] min-h-[3.5rem] sm:min-h-[1.75rem] leading-7"
           >
-            <span className="text-[#6db3f2]">{shownTitle}</span>
+            <span className="sr-only">{titles.join(", ")}</span>
+            <span aria-hidden="true" className="text-[#6db3f2]">
+              {shownTitle}
+            </span>
             <span
               aria-hidden="true"
               className="inline-block w-0.5 h-5 ml-1 bg-[#6db3f2] align-middle"
