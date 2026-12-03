@@ -34,9 +34,9 @@ export default function AddSectionDialog({ open, onClose, onPick }) {
             transition={{ duration: 0.18 }}
             className="relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-5">
+            <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-5">
               <div>
-                <h2 id="add-section-title" className="text-lg font-semibold text-gray-900">
+                <h2 id="add-section-title" className="text-base font-semibold text-gray-900">
                   Add a section
                 </h2>
                 <p className="mt-0.5 text-sm text-gray-500">
@@ -53,7 +53,7 @@ export default function AddSectionDialog({ open, onClose, onPick }) {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 overflow-y-auto p-4 sm:grid-cols-2">
               {ADDABLE_TYPES.map((type) => {
                 const meta = metaFor(type);
                 const Icon = meta.icon;
@@ -64,7 +64,7 @@ export default function AddSectionDialog({ open, onClose, onPick }) {
                     onClick={() => onPick(type)}
                     className="flex cursor-pointer items-start gap-3.5 rounded-xl border border-gray-200 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <Icon size={20} />
                     </span>
                     <span>

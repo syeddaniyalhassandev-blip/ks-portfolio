@@ -36,7 +36,7 @@ const isImageUrl = (url = '') =>
 /* ------------------------------------------------------------------ */
 
 export const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-[15px] text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20';
+  'w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20';
 
 export function Field({ label, help, htmlFor, children, className = '' }) {
   return (
@@ -54,7 +54,7 @@ export function Field({ label, help, htmlFor, children, className = '' }) {
 
 export function Card({ title, description, icon: Icon, children, actions }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       {(title || actions) && (
         <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -64,7 +64,7 @@ export function Card({ title, description, icon: Icon, children, actions }) {
               </span>
             )}
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+              <h2 className="text-base font-semibold text-gray-900">{title}</h2>
               {description && <p className="mt-0.5 text-sm text-gray-500">{description}</p>}
             </div>
           </div>
@@ -213,7 +213,7 @@ export function TagsField({ label, help, value = [], onChange, placeholder, clas
           }}
           onBlur={() => add(draft)}
           placeholder={tags.length ? 'Add another…' : placeholder}
-          className="min-w-32 flex-1 bg-transparent px-1.5 py-1 text-[15px] outline-none placeholder:text-gray-400"
+          className="min-w-32 flex-1 bg-transparent px-1.5 py-1 text-sm outline-none placeholder:text-gray-400"
         />
       </div>
     </Field>

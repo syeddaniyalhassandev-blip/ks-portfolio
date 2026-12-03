@@ -14,7 +14,7 @@ export default function Preview({ section }) {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-      <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-600">
+      <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-2 text-sm text-gray-600">
         <span>
           Preview of <strong className="font-semibold text-gray-900">{meta.label}</strong>
         </span>

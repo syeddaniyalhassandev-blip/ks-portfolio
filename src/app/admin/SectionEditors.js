@@ -61,7 +61,7 @@ function ItemField({ field, value, onChange }) {
 function Thumb({ src, fallback }) {
   const isImage = src && (src.startsWith('blob:') || /\.(jpe?g|png|gif|webp|svg|avif|jfif)(\?.*)?$/i.test(src));
   return (
-    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-500">
+    <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-500">
       {isImage ? <Image src={src} alt="" fill className="object-contain p-0.5" unoptimized /> : fallback}
     </span>
   );
@@ -106,12 +106,12 @@ function ListEditor({ type, items, onChange }) {
   return (
     <>
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-          <h2 className="text-lg font-semibold text-slate-900">{meta.summary(list)}</h2>
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
+          <h2 className="text-base font-semibold text-slate-900">{meta.summary(list)}</h2>
           <button
             type="button"
             onClick={add}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-[15px] font-semibold text-white transition hover:bg-secondary"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-secondary"
           >
             <Plus size={17} />
             {cfg.addLabel}
@@ -119,7 +119,7 @@ function ListEditor({ type, items, onChange }) {
         </header>
 
         {list.length === 0 ? (
-          <div className="px-6 py-14 text-center">
+          <div className="px-5 py-14 text-center">
             <p className="font-semibold text-slate-800">Nothing here yet</p>
             <p className="mt-1 text-sm text-slate-500">{cfg.emptyHint}</p>
           </div>
@@ -128,10 +128,10 @@ function ListEditor({ type, items, onChange }) {
             <table className="w-full text-left">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="w-14 px-5 py-3">#</th>
-                  <th className="px-3 py-3">Name</th>
-                  <th className="hidden px-3 py-3 md:table-cell">Details</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="w-14 px-5 py-2.5">#</th>
+                  <th className="px-3 py-2.5">Name</th>
+                  <th className="hidden px-3 py-2.5 md:table-cell">Details</th>
+                  <th className="px-5 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -140,8 +140,8 @@ function ListEditor({ type, items, onChange }) {
                   const sub = cfg.subtitleKey ? item[cfg.subtitleKey] : '';
                   return (
                     <tr key={i} className="hover:bg-slate-50">
-                      <td className="px-5 py-3 text-slate-500">{i + 1}</td>
-                      <td className="px-3 py-3">
+                      <td className="px-5 py-2 text-slate-500">{i + 1}</td>
+                      <td className="px-3 py-2">
                         <button
                           type="button"
                           onClick={() => setEditing(i)}
@@ -151,8 +151,8 @@ function ListEditor({ type, items, onChange }) {
                           <span className="font-semibold text-slate-900 hover:text-primary">{title}</span>
                         </button>
                       </td>
-                      <td className="hidden max-w-sm truncate px-3 py-3 text-slate-600 md:table-cell">{sub || '—'}</td>
-                      <td className="px-5 py-3">
+                      <td className="hidden max-w-sm truncate px-3 py-2 text-slate-600 md:table-cell">{sub || '—'}</td>
+                      <td className="px-5 py-2">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             type="button"
@@ -192,7 +192,7 @@ function ListEditor({ type, items, onChange }) {
             <button
               type="button"
               onClick={() => remove(editing)}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
             >
               <Trash2 size={16} />
               Delete
@@ -200,7 +200,7 @@ function ListEditor({ type, items, onChange }) {
             <button
               type="button"
               onClick={() => setEditing(null)}
-              className="cursor-pointer rounded-lg bg-primary px-6 py-2.5 text-[15px] font-semibold text-white transition hover:bg-secondary"
+              className="cursor-pointer rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white transition hover:bg-secondary"
             >
               Done
             </button>
@@ -332,7 +332,7 @@ function ContactEditor({ data, onChange }) {
   const set = (patch) => onChange({ ...data, ...patch });
   return (
     <Card>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <TextField
           label="Email address"
           type="email"

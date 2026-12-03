@@ -88,3 +88,9 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Admin panel: compact system font instead of the wide site font */
+.admin-root,
+.admin-root * {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}

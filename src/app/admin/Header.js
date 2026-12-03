@@ -30,7 +30,7 @@ export default function Header({
   }, [menuOpen]);
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-5">
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -40,7 +40,7 @@ export default function Header({
         >
           <Menu size={22} />
         </button>
-        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[15px]">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
           {crumbs.map((c, i) => (
             <span key={i} className="flex min-w-0 items-center gap-1.5">
               {i > 0 && <ChevronRight size={15} className="shrink-0 text-slate-400" />}
@@ -92,9 +92,9 @@ export default function Header({
           onClick={onPublish}
           disabled={!isDirty || publishing}
           title="Publish (Ctrl+S)"
-          className="cursor-pointer rounded-lg bg-primary px-4 py-2 text-[15px] font-semibold text-white transition hover:bg-secondary disabled:cursor-not-allowed disabled:bg-slate-300"
+          className="cursor-pointer rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-secondary disabled:cursor-not-allowed disabled:bg-slate-300"
         >
-          {publishing ? publishStatus || 'Publishing…' : 'Publish'}
+          {publishing ? publishStatus || 'Publishingâ€¦' : 'Publish'}
         </button>
 
         <div className="relative" ref={ref}>
@@ -103,13 +103,13 @@ export default function Header({
             aria-label="Account menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-slate-900 text-sm font-semibold text-white"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-slate-900 text-sm font-semibold text-white"
           >
             KS
           </button>
           {menuOpen && (
             <div className="absolute right-0 top-12 z-40 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
-              <div className="border-b border-slate-100 px-4 py-3">
+              <div className="border-b border-slate-100 px-4 py-2.5">
                 <p className="text-sm font-semibold text-slate-900">Khubaib Salman</p>
                 <p className="text-sm text-slate-500">Administrator</p>
               </div>
@@ -117,7 +117,7 @@ export default function Header({
                 href="/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 px-4 py-2.5 text-[15px] text-slate-700 hover:bg-slate-50"
+                className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
               >
                 <ExternalLink size={16} className="text-slate-400" />
                 View website
@@ -125,7 +125,7 @@ export default function Header({
               <button
                 type="button"
                 onClick={onLogout}
-                className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-left text-[15px] text-slate-700 hover:bg-slate-50"
+                className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
               >
                 <LogOut size={16} className="text-slate-400" />
                 Sign out

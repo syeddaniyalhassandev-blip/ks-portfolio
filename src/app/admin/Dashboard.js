@@ -237,13 +237,13 @@ export default function Dashboard({ onLogout }) {
           <>
             <AlertCircle className="text-red-500" size={32} />
             <div>
-              <h1 className="text-lg font-semibold text-gray-900">We couldn’t load your portfolio</h1>
+              <h1 className="text-base font-semibold text-gray-900">We couldn’t load your portfolio</h1>
               <p className="mt-1 text-sm text-gray-500">{error}</p>
             </div>
             <button
               type="button"
               onClick={refetch}
-              className="cursor-pointer rounded-lg bg-primary px-5 py-2.5 font-semibold text-white hover:bg-secondary"
+              className="cursor-pointer rounded-lg bg-primary px-5 py-2 font-semibold text-white hover:bg-secondary"
             >
               Try again
             </button>
@@ -251,7 +251,7 @@ export default function Dashboard({ onLogout }) {
         ) : (
           <>
             <div className="h-9 w-9 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            <p className="text-[15px] text-gray-500">Loading your portfolio…</p>
+            <p className="text-sm text-gray-500">Loading your portfolio…</p>
           </>
         )}
       </main>
@@ -305,10 +305,10 @@ export default function Dashboard({ onLogout }) {
                 onAdd={() => setAddOpen(true)}
               />
             ) : (
-              <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 pb-24 sm:px-6 sm:py-8">
+              <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 pb-24 sm:px-5 sm:py-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="max-w-2xl">
-                    <h1 className="text-2xl font-bold text-slate-900">{sectionName(active)}</h1>
+                    <h1 className="text-xl font-bold text-slate-900">{sectionName(active)}</h1>
                     <p className="mt-1 text-slate-500">{meta.help}</p>
                   </div>
 
@@ -340,8 +340,8 @@ export default function Dashboard({ onLogout }) {
                   <>
                     <SectionEditor section={active} onChange={(d) => patchActive({ data: d })} />
 
-                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                      <h2 className="mb-4 text-lg font-semibold text-slate-900">Menu & position</h2>
+                    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                      <h2 className="mb-4 text-base font-semibold text-slate-900">Menu & position</h2>
                       <TextField
                         label="Name in the menu"
                         help="How this section is named in the top menu of your site."

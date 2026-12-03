@@ -38,11 +38,11 @@ export default function LoginScreen({ onSuccess }) {
     <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
       <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm sm:p-10">
         <div className="mb-8 text-center">
-          <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <span className="mx-auto mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Lock size={22} />
           </span>
-          <h1 className="text-2xl font-bold text-gray-900">Edit your portfolio</h1>
-          <p className="mt-1.5 text-[15px] text-gray-500">Sign in with your admin password to make changes.</p>
+          <h1 className="text-xl font-bold text-gray-900">Edit your portfolio</h1>
+          <p className="mt-1.5 text-sm text-gray-500">Sign in with your admin password to make changes.</p>
         </div>
 
         <form onSubmit={submit} className="space-y-5">
@@ -61,7 +61,7 @@ export default function LoginScreen({ onSuccess }) {
                 onChange={(e) => setPassword(e.target.value)}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? 'login-error' : undefined}
-                className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-4 pr-12 text-[15px] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-4 pr-12 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
               <button
                 type="button"
@@ -88,7 +88,7 @@ export default function LoginScreen({ onSuccess }) {
           <button
             type="submit"
             disabled={busy || !password.trim()}
-            className="w-full cursor-pointer rounded-lg bg-primary py-3 text-[15px] font-semibold text-white transition hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full cursor-pointer rounded-lg bg-primary py-2.5 text-sm font-semibold text-white transition hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? 'Signing in…' : 'Sign in'}
           </button>

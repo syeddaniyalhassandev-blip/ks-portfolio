@@ -9,7 +9,7 @@ function NavItem({ icon: Icon, label, badge, active, onClick }) {
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium transition-colors ${
+      className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
         active ? 'bg-primary text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'
       }`}
     >
@@ -31,17 +31,17 @@ function NavItem({ icon: Icon, label, badge, active, onClick }) {
 export default function SidebarNav({ sections, activeId, onSelect, onAdd, onLogout, onCloseMobile, open }) {
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-slate-900 transition-transform md:static md:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col bg-slate-900 transition-transform md:static md:translate-x-0 ${
         open ? 'translate-x-0' : '-translate-x-full'
       }`}
     >
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-5">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">
             KS
           </span>
           <div className="leading-tight">
-            <p className="text-[15px] font-semibold text-white">Portfolio Admin</p>
+            <p className="text-sm font-semibold text-white">Portfolio Admin</p>
             <p className="text-xs text-slate-400">Content manager</p>
           </div>
         </div>
@@ -81,7 +81,7 @@ export default function SidebarNav({ sections, activeId, onSelect, onAdd, onLogo
           <button
             type="button"
             onClick={onAdd}
-            className="mt-3 flex w-full cursor-pointer items-center gap-3 rounded-lg border border-dashed border-white/20 px-3 py-2.5 text-[15px] font-medium text-slate-300 transition hover:border-white/40 hover:text-white"
+            className="mt-3 flex w-full cursor-pointer items-center gap-3 rounded-lg border border-dashed border-white/20 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-white/40 hover:text-white"
           >
             <Plus size={18} />
             Add section
@@ -94,7 +94,7 @@ export default function SidebarNav({ sections, activeId, onSelect, onAdd, onLogo
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white"
         >
           <ExternalLink size={18} />
           View website
@@ -102,7 +102,7 @@ export default function SidebarNav({ sections, activeId, onSelect, onAdd, onLogo
         <button
           type="button"
           onClick={onLogout}
-          className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+          className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white"
         >
           <LogOut size={18} />
           Sign out
