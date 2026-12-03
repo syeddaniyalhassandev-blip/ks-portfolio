@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import {
   Card,
   IconButton,
@@ -18,6 +17,7 @@ import {
 } from './fields';
 import { LIST_CONFIG, metaFor } from './config';
 import { confirmDialog } from './notify';
+import Drawer from './Drawer';
 
 /* ------------------------------------------------------------------ */
 /* One field inside a list item                                        */
@@ -58,11 +58,20 @@ function ItemField({ field, value, onChange }) {
 /* Lists (jobs, projects, photos, ...)                                 */
 /* ------------------------------------------------------------------ */
 
+function Thumb({ src, fallback }) {
+  const isImage = src && (src.startsWith('blob:') || /\.(jpe?g|png|gif|webp|svg|avif|jfif)(\?.*)?$/i.test(src));
+  return (
+    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-500">
+      {isImage ? <Image src={src} alt="" fill className="object-contain p-0.5" unoptimized /> : fallback}
+    </span>
+  );
+}
+
 function ListEditor({ type, items, onChange }) {
   const cfg = LIST_CONFIG[type];
   const meta = metaFor(type);
   const list = Array.isArray(items) ? items : [];
-  const [openIndex, setOpenIndex] = useState(null);
+  const [editing, setEditing] = useState(null); // index of the entry open in the drawer
 
   const update = (i, key, val) => onChange(list.map((it, idx) => (idx === i ? { ...it, [key]: val } : it)));
 
@@ -72,8 +81,6 @@ function ListEditor({ type, items, onChange }) {
     const next = [...list];
     [next[i], next[j]] = [next[j], next[i]];
     onChange(next);
-    if (openIndex === i) setOpenIndex(j);
-    else if (openIndex === j) setOpenIndex(i);
   };
 
   const remove = async (i) => {
@@ -86,105 +93,131 @@ function ListEditor({ type, items, onChange }) {
     });
     if (!ok) return;
     onChange(list.filter((_, idx) => idx !== i));
-    setOpenIndex(null);
+    setEditing(null);
   };
 
   const add = () => {
     onChange([...list, JSON.parse(JSON.stringify(cfg.template))]);
-    setOpenIndex(list.length);
+    setEditing(list.length);
   };
 
+  const current = editing !== null ? list[editing] : null;
+
   return (
-    <Card title={meta.label} description={meta.help} icon={meta.icon}>
-      {list.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/60 px-6 py-10 text-center">
-          <p className="font-medium text-gray-800">Nothing here yet</p>
-          <p className="mt-1 text-sm text-gray-500">{cfg.emptyHint}</p>
-        </div>
-      ) : (
-        <ul className="space-y-3">
-          {list.map((item, i) => {
-            const open = openIndex === i;
-            const title = item[cfg.titleKey] || `Untitled ${cfg.singular}`;
-            const sub = cfg.subtitleKey ? item[cfg.subtitleKey] : '';
-            const thumb = cfg.thumbKey ? item[cfg.thumbKey] : '';
-            const thumbIsImage = thumb && (thumb.startsWith('blob:') || /\.(jpe?g|png|gif|webp|svg|avif|jfif)(\?.*)?$/i.test(thumb));
+    <>
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+          <h2 className="text-lg font-semibold text-slate-900">{meta.summary(list)}</h2>
+          <button
+            type="button"
+            onClick={add}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-[15px] font-semibold text-white transition hover:bg-secondary"
+          >
+            <Plus size={17} />
+            {cfg.addLabel}
+          </button>
+        </header>
 
-            return (
-              <li key={i} className={`rounded-xl border bg-white ${open ? 'border-primary/40' : 'border-gray-200'}`}>
-                <div className="flex items-center gap-2 p-2.5">
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() => setOpenIndex(open ? null : i)}
-                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg p-1.5 text-left hover:bg-gray-50"
-                  >
-                    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50 text-sm font-semibold text-gray-500">
-                      {thumbIsImage ? (
-                        <Image src={thumb} alt="" fill className="object-contain p-0.5" unoptimized />
-                      ) : (
-                        i + 1
-                      )}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold text-gray-900">{title}</span>
-                      {sub && <span className="block truncate text-sm text-gray-500">{sub}</span>}
-                    </span>
-                    <ChevronDown
-                      size={18}
-                      className={`ml-auto shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                  <div className="flex shrink-0 items-center">
-                    <IconButton label={`Move ${title} up`} onClick={() => move(i, -1)} disabled={i === 0}>
-                      <ArrowUp size={16} />
-                    </IconButton>
-                    <IconButton label={`Move ${title} down`} onClick={() => move(i, 1)} disabled={i === list.length - 1}>
-                      <ArrowDown size={16} />
-                    </IconButton>
-                    <IconButton label={`Delete ${title}`} onClick={() => remove(i)} danger>
-                      <Trash2 size={16} />
-                    </IconButton>
-                  </div>
-                </div>
+        {list.length === 0 ? (
+          <div className="px-6 py-14 text-center">
+            <p className="font-semibold text-slate-800">Nothing here yet</p>
+            <p className="mt-1 text-sm text-slate-500">{cfg.emptyHint}</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="w-14 px-5 py-3">#</th>
+                  <th className="px-3 py-3">Name</th>
+                  <th className="hidden px-3 py-3 md:table-cell">Details</th>
+                  <th className="px-5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {list.map((item, i) => {
+                  const title = item[cfg.titleKey] || `Untitled ${cfg.singular}`;
+                  const sub = cfg.subtitleKey ? item[cfg.subtitleKey] : '';
+                  return (
+                    <tr key={i} className="hover:bg-slate-50">
+                      <td className="px-5 py-3 text-slate-500">{i + 1}</td>
+                      <td className="px-3 py-3">
+                        <button
+                          type="button"
+                          onClick={() => setEditing(i)}
+                          className="flex cursor-pointer items-center gap-3 text-left"
+                        >
+                          {cfg.thumbKey && <Thumb src={item[cfg.thumbKey]} fallback={i + 1} />}
+                          <span className="font-semibold text-slate-900 hover:text-primary">{title}</span>
+                        </button>
+                      </td>
+                      <td className="hidden max-w-sm truncate px-3 py-3 text-slate-600 md:table-cell">{sub || '—'}</td>
+                      <td className="px-5 py-3">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setEditing(i)}
+                            className="mr-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary"
+                          >
+                            <Pencil size={14} />
+                            Edit
+                          </button>
+                          <IconButton label={`Move ${title} up`} onClick={() => move(i, -1)} disabled={i === 0}>
+                            <ArrowUp size={16} />
+                          </IconButton>
+                          <IconButton label={`Move ${title} down`} onClick={() => move(i, 1)} disabled={i === list.length - 1}>
+                            <ArrowDown size={16} />
+                          </IconButton>
+                          <IconButton label={`Delete ${title}`} onClick={() => remove(i)} danger>
+                            <Trash2 size={16} />
+                          </IconButton>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
-                <AnimatePresence initial={false}>
-                  {open && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.18 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="grid grid-cols-1 gap-5 border-t border-gray-100 p-4 sm:p-5 md:grid-cols-2">
-                        {cfg.fields.map((field) => (
-                          <ItemField
-                            key={field.key}
-                            field={field}
-                            value={item[field.key]}
-                            onChange={(v) => update(i, field.key, v)}
-                          />
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      <button
-        type="button"
-        onClick={add}
-        className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gray-300 py-3.5 text-[15px] font-semibold text-gray-600 transition hover:border-primary hover:bg-primary/5 hover:text-primary"
+      <Drawer
+        open={current !== null}
+        onClose={() => setEditing(null)}
+        title={current ? current[cfg.titleKey] || `Untitled ${cfg.singular}` : ''}
+        subtitle={`Editing ${cfg.singular} ${editing !== null ? editing + 1 : ''} of ${list.length}`}
+        footer={
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => remove(editing)}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+            >
+              <Trash2 size={16} />
+              Delete
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditing(null)}
+              className="cursor-pointer rounded-lg bg-primary px-6 py-2.5 text-[15px] font-semibold text-white transition hover:bg-secondary"
+            >
+              Done
+            </button>
+          </div>
+        }
       >
-        <Plus size={18} />
-        {cfg.addLabel}
-      </button>
-    </Card>
+        {current &&
+          cfg.fields.map((field) => (
+            <ItemField
+              key={`${editing}-${field.key}`}
+              field={{ ...field, wide: false }}
+              value={current[field.key]}
+              onChange={(v) => update(editing, field.key, v)}
+            />
+          ))}
+      </Drawer>
+    </>
   );
 }
 
@@ -194,9 +227,8 @@ function ListEditor({ type, items, onChange }) {
 
 function HeroEditor({ data, onChange }) {
   const set = (patch) => onChange({ ...data, ...patch });
-  const meta = metaFor('Hero');
   return (
-    <Card title={meta.label} description={meta.help} icon={meta.icon}>
+    <Card>
       <div className="space-y-6">
         <TextField
           label="Your name"
@@ -242,9 +274,8 @@ function HeroEditor({ data, onChange }) {
 }
 
 function AboutEditor({ data, onChange }) {
-  const meta = metaFor('About');
   return (
-    <Card title={meta.label} description={meta.help} icon={meta.icon}>
+    <Card>
       <StringListField
         label="Paragraphs"
         value={data.paragraphs}
@@ -260,11 +291,10 @@ function AboutEditor({ data, onChange }) {
 
 function CustomBlockEditor({ data, onChange }) {
   const set = (patch) => onChange({ ...data, ...patch });
-  const meta = metaFor('CustomBlock');
   // The page shows `image` followed by `images` as a single slideshow, so edit them as one list.
   const photos = [data.image, ...(data.images || [])].filter(Boolean);
   return (
-    <Card title={meta.label} description={meta.help} icon={meta.icon}>
+    <Card>
       <div className="space-y-6">
         <TextField
           label="Heading"
@@ -300,9 +330,8 @@ function CustomBlockEditor({ data, onChange }) {
 
 function ContactEditor({ data, onChange }) {
   const set = (patch) => onChange({ ...data, ...patch });
-  const meta = metaFor('Contact');
   return (
-    <Card title={meta.label} description={meta.help} icon={meta.icon}>
+    <Card>
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField
           label="Email address"

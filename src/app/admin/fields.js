@@ -54,7 +54,7 @@ export function Field({ label, help, htmlFor, children, className = '' }) {
 
 export function Card({ title, description, icon: Icon, children, actions }) {
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-7">
+    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       {(title || actions) && (
         <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
