@@ -39,8 +39,8 @@ export default function SidebarNav({
 }) {
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col bg-[#0f0f10] transition-transform md:static md:tranneutral-x-0 ${
-        open ? "tranneutral-x-0" : "-tranneutral-x-full"
+      className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col bg-[#0f0f10] transition-transform md:static md:translate-x-0 ${
+        open ? "translate-x-0" : "-translate-x-full"
       }`}
     >
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.08] px-5">

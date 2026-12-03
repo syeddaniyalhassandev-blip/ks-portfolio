@@ -58,7 +58,7 @@ export default function Navbar({ navLinks = [] }) {
           {/* Logo */}
           <a
             href="#home"
-            className={`font-mono text-xl font-medium tracking-tight transition-colors hover:text-primary ${scrolled ? "text-foreground" : "text-white"}`}
+            className={`text-xl font-semibold tracking-tight transition-colors hover:text-primary ${scrolled ? "text-foreground" : "text-white"}`}
           >
             KS
           </a>
@@ -98,7 +98,7 @@ export default function Navbar({ navLinks = [] }) {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 6 }}
                       transition={{ duration: 0.15 }}
-                      className="absolute right-0 top-full mt-3 w-52 py-2 rounded-xl bg-white border border-black/10 shadow-[0_8px_24px_rgba(0,0,0,0.08)] text-left z-50"
+                      className="absolute right-0 top-full mt-3 w-52 py-2 rounded-xl bg-white shadow-[0_8px_24px_rgba(0,0,0,0.14)] text-left z-50"
                     >
                       {navLinks.slice(3).map((link) => (
                         <a

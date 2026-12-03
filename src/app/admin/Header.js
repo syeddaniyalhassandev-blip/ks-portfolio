@@ -113,7 +113,7 @@ export default function Header({
             KS
           </button>
           {menuOpen && (
-            <div className="absolute right-0 top-12 z-40 w-56 overflow-hidden rounded-xl border border-neutral-200 bg-white py-1 shadow-lg">
+            <div className="absolute right-0 top-12 z-40 w-56 overflow-hidden rounded-xl bg-white py-1 shadow-[0_8px_24px_rgba(0,0,0,0.14)]">
               <div className="border-b border-neutral-100 px-4 py-2.5">
                 <p className="text-sm font-semibold text-neutral-900">Khubaib Salman</p>
                 <p className="text-sm text-neutral-500">Administrator</p>

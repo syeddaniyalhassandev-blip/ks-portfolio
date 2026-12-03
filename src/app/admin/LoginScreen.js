@@ -74,7 +74,7 @@ export default function LoginScreen({ onSuccess }) {
                 type="button"
                 onClick={() => setShow((s) => !s)}
                 aria-label={show ? "Hide password" : "Show password"}
-                className="absolute right-2 top-1/2 flex h-9 w-9 -tranneutral-y-1/2 cursor-pointer items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700"
+                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700"
               >
                 {show ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>

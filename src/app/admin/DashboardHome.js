@@ -5,19 +5,6 @@ import { metaFor } from "./config";
 import { IconButton } from "./fields";
 import { sectionName } from "./changes";
 
-function Stat({ label, value, hint, dot }) {
-  return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-5">
-      <p className="text-sm text-neutral-500">{label}</p>
-      <p className="mt-2 flex items-center gap-2 text-3xl font-medium leading-none tabular-nums text-neutral-900">
-        {dot && <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />}
-        {value}
-      </p>
-      <p className="mt-2 truncate text-sm text-neutral-500">{hint}</p>
-    </div>
-  );
-}
-
 export default function DashboardHome({
   sections,
   changeCount,
@@ -33,24 +20,24 @@ export default function DashboardHome({
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 pb-24 sm:px-5 sm:py-8">
       <div>
         <h1 className="text-2xl font-medium tracking-tight text-neutral-900">Dashboard</h1>
-        <p className="mt-1 text-neutral-500">Sections, entries and publishing for your portfolio</p>
+        <p className="mt-1 text-neutral-500">Reorder, edit or add the sections of your portfolio</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Sections" value={sections.length} hint="On your page" />
-        <Stat label="Entries" value={entries} hint="Across all sections" />
-        <Stat
-          label="Unpublished changes"
-          value={changeCount}
-          hint={isDirty ? "Waiting to be published" : "Nothing pending"}
-        />
-        <Stat
-          label="Website"
-          value={isDirty ? "Draft" : "Live"}
-          hint={isDirty ? "Edits not live yet" : "Up to date"}
-          dot={isDirty ? "bg-amber-500" : "bg-emerald-600"}
-        />
-      </div>
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-neutral-600">
+        <span className="tabular-nums">{sections.length} sections</span>
+        <span aria-hidden="true">·</span>
+        <span className="tabular-nums">{entries} entries</span>
+        <span aria-hidden="true">·</span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className={`h-2 w-2 rounded-full ${isDirty ? "bg-amber-500" : "bg-emerald-600"}`}
+            aria-hidden="true"
+          />
+          {isDirty
+            ? `${changeCount} unpublished ${changeCount === 1 ? "change" : "changes"}`
+            : "Website is live and up to date"}
+        </span>
+      </p>
 
       <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-3">

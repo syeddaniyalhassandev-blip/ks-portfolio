@@ -22,13 +22,19 @@ function ArmSchematic({ reduce }) {
       viewBox="0 0 540 460"
       role="img"
       aria-label="Schematic of a two-link robot arm with joint angle and reach dimensions"
-      className="w-full h-auto text-[#eef0f5] font-mono"
+      className="w-full h-auto text-[#eef0f5] font-mono max-[480px]:[&_text]:text-[18px]"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
       strokeLinejoin="round"
       strokeLinecap="round"
     >
+      <defs>
+        <pattern id="sheet-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+          <path d="M36 0H0V36" stroke="currentColor" strokeOpacity="0.05" />
+        </pattern>
+      </defs>
+      <rect x="1" y="1" width="538" height="458" rx="16" fill="url(#sheet-grid)" stroke="none" />
       {/* sheet frame + ground line */}
       <rect
         x="1"
@@ -171,8 +177,7 @@ export default function Hero({ data, id }) {
     return () => clearTimeout(timeoutId);
   }, [subIndex, index, reverse, mounted, titles, reduce]);
 
-  const bg =
-    "bg-[#0b0d14] bg-[linear-gradient(rgba(238,240,245,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(238,240,245,0.04)_1px,transparent_1px)] bg-[size:48px_48px]";
+  const bg = "bg-[#0b0d14]";
 
   if (!mounted) {
     return <section id={id || "home"} className={`min-h-screen ${bg}`} />;
@@ -196,10 +201,6 @@ export default function Hero({ data, id }) {
     >
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 pt-28 pb-16 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-8 items-center">
         <div>
-          <motion.p {...rise(0)} className="font-mono text-sm text-[#a3a9b8] mb-5">
-            Mechatronics · Robotics · Automation
-          </motion.p>
-
           <motion.h1
             {...rise(0.08)}
             className="text-[2.5rem] sm:text-6xl lg:text-7xl font-medium text-[#eef0f5] leading-[1.05] tracking-[-0.03em] text-balance"
