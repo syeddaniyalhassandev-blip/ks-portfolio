@@ -21,11 +21,11 @@ export default function Projects({ data, id }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.05 }}
-              className="glass-card rounded-3xl p-6 flex flex-col gap-4 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 group"
+              className="glass-card rounded-3xl p-6 flex flex-col gap-4 transition-all duration-300 group"
             >
               {/* Icon + Title */}
               <div className="flex items-center gap-4">
-                <div className="relative w-16 h-16 rounded-2xl bg-gray-900 flex items-center justify-center shrink-0 overflow-hidden shadow-lg shadow-black/20 group-hover:shadow-primary/20 transition-all duration-300 p-2">
+                <div className="relative w-16 h-16 rounded-2xl bg-gray-900 flex items-center justify-center shrink-0 overflow-hidden shadow-lg shadow-black/20 transition-all duration-300 p-2">
                   <Image
                     src={proj.icon}
                     alt={proj.name}
@@ -34,7 +34,7 @@ export default function Projects({ data, id }) {
                     unoptimized
                   />
                 </div>
-                <h3 className="font-black uppercase tracking-tight text-sm leading-snug text-foreground group-hover:text-primary transition-colors">
+                <h3 className="font-bold tracking-tight text-sm leading-snug text-foreground group-hover:text-primary transition-colors">
                   {proj.name}
                 </h3>
               </div>
@@ -65,7 +65,7 @@ export default function Projects({ data, id }) {
                 {(proj.tags || []).map((tag) => (
                   <span
                     key={tag}
-                    className="text-[9px] font-black uppercase tracking-widest bg-primary/5 text-primary px-2 py-1 rounded-full"
+                    className="text-xs font-bold bg-primary/5 text-primary px-2 py-1 rounded-full"
                   >
                     {tag}
                   </span>

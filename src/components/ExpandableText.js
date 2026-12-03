@@ -57,7 +57,7 @@ export default function ExpandableText({ text = "", limit = 180, className = "te
         <button
           type="button"
           onClick={handleToggle}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:text-primary/80 transition-all uppercase tracking-wider cursor-pointer group"
+          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary/80 transition-all cursor-pointer group"
         >
           <span>{isExpanded ? "Show Less" : "Read More"}</span>
           <ChevronDown

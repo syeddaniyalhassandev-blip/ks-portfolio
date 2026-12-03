@@ -2,18 +2,20 @@
 
 @theme {
   --breakpoint-xs: 30rem;
-  
-  --color-primary: #3498db;
-  --color-secondary: #2980b9;
+
+  /* Accent: 5.3:1 contrast on white (the old #3498db was only 3.1:1) */
+  --color-primary: #1d6fb4;
+  --color-secondary: #1a64a3;
   --color-accent-red: #ff0000;
-  
+
   --color-glow: rgba(240, 248, 255, 0.8);
-  --color-glass-bg: rgba(255, 255, 255, 0.7);
-  --color-glass-border: rgba(0, 0, 0, 0.176);
-  
+  --color-glass-bg: rgba(255, 255, 255, 0.85);
+  --color-glass-border: rgba(0, 0, 0, 0.08);
+
   --background: #ffffff;
   --foreground: #212529;
 }
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -22,35 +24,44 @@ body {
   width: 100%;
 }
 
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 
+/* Navbar bar once scrolled */
 .glass {
   background: var(--color-glass-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--color-glass-border);
+  border-bottom: 1px solid var(--color-glass-border);
 }
 
+/* Cards: solid surface with a hairline border (blur does nothing on a white page) */
 .glass-card {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
+  background: #ffffff;
   border: 1px solid var(--color-glass-border);
-  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 8px 0px;
-  transition: all 0.3s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(29, 111, 180, 0.35);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  background: var(--color-primary);
   color: white;
   padding: 0.5rem 1.5rem;
-  border-radius: 0.75rem;
-  font-weight: 500;
-  transition: all 0.3s ease;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
 }
 
 .btn-primary:hover {
-  filter: brightness(1.1);
-  transform: translateY(-2px);
+  background: var(--color-secondary);
 }
 
 @keyframes slowRotate {
@@ -64,4 +75,16 @@ body {
 
 .animate-slow-rotate {
   animation: slowRotate 60s linear infinite;
+}
+
+/* Respect the OS "reduce motion" setting */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

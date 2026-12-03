@@ -11,9 +11,8 @@ export default function Section({ id, title, subtitle, children, className = "" 
         viewport={{ once: true }}
         className="text-center mb-8 sm:mb-12 md:mb-16"
       >
-        <h2 className="text-base sm:text-lg md:text-xl font-black tracking-tighter mb-3 uppercase">{title}</h2>
-        {subtitle && <p className="text-sm text-foreground/60 max-w-2xl mx-auto font-medium">{subtitle}</p>}
-        <div className="w-16 h-1.5 bg-primary mx-auto mt-5 rounded-full" />
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-3">{title}</h2>
+        {subtitle && <p className="text-sm text-foreground/65 max-w-2xl mx-auto font-medium">{subtitle}</p>}
       </motion.div>
       {children}
     </section>

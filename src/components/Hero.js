@@ -362,7 +362,10 @@ export default function Hero({ data, id }) {
         }
       }
 
-      animFrameRef.current = requestAnimationFrame(draw);
+      // With "reduce motion" on, draw one still frame instead of animating
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        animFrameRef.current = requestAnimationFrame(draw);
+      }
     };
 
     draw();
@@ -393,9 +396,9 @@ export default function Hero({ data, id }) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-4 tracking-tight text-white leading-[1.1] sm:leading-none"
+          className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 tracking-tight text-white leading-[1.1] sm:leading-none"
         >
-          <span className="font-extrabold opacity-80">Hi, I am</span>{' '}
+          <span className="font-semibold opacity-80">Hi, I am</span>{' '}
           <span className="text-white">{data?.name || 'Engr. Khubaib Salman'}</span>
         </motion.h1>
 
@@ -421,18 +424,18 @@ export default function Hero({ data, id }) {
                 href={data?.cvPath || "/Khubaib_Salman_CV.pdf"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary text-xs sm:text-sm px-8 sm:px-10 py-3 rounded-xl shadow-lg hover:shadow-primary/30 inline-flex items-center justify-center uppercase tracking-[0.15em] font-extrabold transition-all hover:scale-105 active:scale-95"
+                className="btn-primary text-xs sm:text-sm px-8 sm:px-10 py-3 rounded-xl shadow-lg inline-flex items-center justify-center font-semibold transition-all hover:scale-105 active:scale-95"
               >
-                VIEW RESUME
+                View resume
               </a>
             )}
             {data?.showDownload !== false && (
               <a
                 href={data?.cvPath || "/Khubaib_Salman_CV.pdf"}
                 download="Khubaib_Salman_CV.pdf"
-                className="text-xs sm:text-sm px-8 sm:px-10 py-3 rounded-xl border-2 border-white/30 hover:border-primary text-white/80 hover:text-primary inline-flex items-center justify-center uppercase tracking-[0.15em] font-extrabold transition-all hover:scale-105 active:scale-95"
+                className="text-xs sm:text-sm px-8 sm:px-10 py-3 rounded-xl border-2 border-white/30 hover:border-primary text-white/80 hover:text-primary inline-flex items-center justify-center font-semibold transition-all hover:scale-105 active:scale-95"
               >
-                DOWNLOAD ↓
+                Download CV ↓
               </a>
             )}
           </div>
@@ -441,7 +444,7 @@ export default function Hero({ data, id }) {
 
       {/* Scroll Down Hint */}
       <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce opacity-80">
-        <div className="w-6 h-10 border-[2.5px] border-primary rounded-full flex justify-center pt-2 shadow-[0_0_15px_rgba(52,152,219,0.3)]">
+        <div className="w-6 h-10 border-[2.5px] border-primary rounded-full flex justify-center pt-2">
           <div className="w-1 h-2 bg-primary rounded-full" />
         </div>
       </div>

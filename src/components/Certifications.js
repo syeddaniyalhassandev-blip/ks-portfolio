@@ -53,10 +53,10 @@ export default function Certifications({ data, id }) {
             {/* Top bar: title + controls */}
             <div className="flex items-center justify-between bg-black/80 px-5 py-3 gap-4">
               <div className="min-w-0">
-                <p className="text-white font-black text-xs uppercase tracking-widest truncate">
+                <p className="text-white font-bold text-xs truncate">
                   {certificationsData[selected].title}
                 </p>
-                <p className="text-white/40 text-[10px] mt-0.5 truncate">
+                <p className="text-white/70 text-xs mt-0.5 truncate">
                   {certificationsData[selected].provider}
                 </p>
               </div>
@@ -68,7 +68,7 @@ export default function Certifications({ data, id }) {
                   className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-lg flex items-center justify-center transition-colors"
                   title="Zoom Out"
                 >−</button>
-                <span className="text-white/60 text-[10px] font-mono w-10 text-center">
+                <span className="text-white/80 text-xs font-mono w-10 text-center">
                   {Math.round(zoom * 100)}%
                 </span>
                 <button
@@ -78,7 +78,7 @@ export default function Certifications({ data, id }) {
                 >+</button>
                 <button
                   onClick={() => setZoom(1)}
-                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-[10px] font-black flex items-center justify-center transition-colors"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center transition-colors"
                   title="Reset Zoom"
                 >1:1</button>
                 <button
@@ -111,7 +111,7 @@ export default function Certifications({ data, id }) {
           </div>
 
           {/* Hint */}
-          <p className="relative z-10 text-white/30 text-[10px] mt-3 tracking-widest uppercase">
+          <p className="relative z-10 text-white/70 text-xs mt-3">
             Scroll to zoom • Click outside to close
           </p>
         </div>
@@ -123,7 +123,7 @@ export default function Certifications({ data, id }) {
           <div
             key={i}
             onClick={() => { setSelected(i); setZoom(1); }}
-            className="group glass-card rounded-2xl overflow-hidden hover:-translate-y-2 transition-all duration-300 shadow-lg hover:shadow-primary/20 cursor-pointer"
+            className="group glass-card rounded-2xl overflow-hidden transition-all duration-300 shadow-lg cursor-pointer"
           >
             <div className="relative w-full h-48 bg-black/10">
               <Image 
@@ -133,7 +133,7 @@ export default function Certifications({ data, id }) {
                 className="object-cover opacity-70 group-hover:opacity-100 transition-opacity duration-300"
               />
               <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/40 backdrop-blur-sm">
-                <span className="text-white font-bold uppercase tracking-widest text-[10px] border border-white/30 px-4 py-2 rounded-full backdrop-blur-md">
+                <span className="text-white font-bold text-xs border border-white/30 px-4 py-2 rounded-full backdrop-blur-md">
                   View Certificate
                 </span>
               </div>
@@ -142,8 +142,8 @@ export default function Certifications({ data, id }) {
             <div className="p-6 relative">
               <div className="absolute top-0 left-6 right-6 h-px bg-linear-to-r from-transparent via-primary/50 to-transparent opacity-50" />
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xs font-black uppercase tracking-widest text-primary line-clamp-1">{cert.provider}</h3>
-                <span className="text-[9px] font-black uppercase tracking-widest text-foreground/30 bg-primary/5 px-2 py-1 rounded-full whitespace-nowrap ml-2">{cert.badge}</span>
+                <h3 className="text-xs font-bold text-primary line-clamp-1">{cert.provider}</h3>
+                <span className="text-xs font-bold text-foreground/65 bg-primary/5 px-2 py-1 rounded-full whitespace-nowrap ml-2">{cert.badge}</span>
               </div>
               <p className="font-bold text-sm leading-snug text-foreground/90 line-clamp-2 min-h-[2.5em]">
                 {cert.title}

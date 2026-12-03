@@ -47,7 +47,7 @@ export default function Gallery({ data, id }) {
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.05 }}
                 onClick={() => openLightbox(idx)}
-                className="group relative rounded-3xl overflow-hidden bg-white border border-gray-200 shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col"
+                className="group relative rounded-3xl overflow-hidden bg-white border border-gray-200 shadow-xs transition-all duration-300 cursor-pointer flex flex-col"
               >
                 {/* Image Box */}
                 <div className="relative w-full h-64 overflow-hidden bg-gray-100">
@@ -76,7 +76,7 @@ export default function Gallery({ data, id }) {
                 {(item.title || item.caption) && (
                   <div className="p-4 bg-white border-t border-gray-100">
                     {item.title && (
-                      <h4 className="font-black text-sm text-gray-900 truncate">
+                      <h4 className="font-bold text-sm text-gray-900 truncate">
                         {item.title}
                       </h4>
                     )}

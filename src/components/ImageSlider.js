@@ -137,7 +137,7 @@ export default function ImageSlider({ images = [], title = "Gallery Image", clas
             </button>
 
             {/* Top-Right Status Badge (Auto-play Indicator + Slide Counter) */}
-            <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[10px] font-mono uppercase tracking-wider font-bold">
+            <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-xs font-mono font-bold">
               <span className="flex items-center gap-1">
                 {!isCurrentLoaded ? (
                   <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
@@ -219,7 +219,7 @@ export default function ImageSlider({ images = [], title = "Gallery Image", clas
                 />
               </div>
               <div className="mt-4 text-center text-white">
-                <h3 className="font-bold text-base uppercase tracking-wider">
+                <h3 className="font-bold text-base">
                   {title}
                 </h3>
                 {validImages.length > 1 && (

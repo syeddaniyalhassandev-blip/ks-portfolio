@@ -39,51 +39,51 @@ export default function Contact({ data, id }) {
   return (
     <Section id={id || "contact"} title="Get in Touch">
       <div className="text-center max-w-3xl mx-auto">
-        <h3 className="text-base sm:text-lg font-black tracking-tighter mb-6 uppercase">Contact Me</h3>
-        <p className="text-sm text-foreground/60 font-medium mb-10 leading-relaxed">
+        <h3 className="text-base sm:text-lg font-bold tracking-tight mb-6">Contact Me</h3>
+        <p className="text-sm text-foreground/65 font-medium mb-10 leading-relaxed">
           {data?.introText || "I am always looking for interesting projects and collaborations in robotics and automation."}
         </p>
         
         <div className="flex justify-center gap-6 md:gap-10 mb-16">
            <a href={data?.linkedIn || "https://www.linkedin.com/in/khubaib-salman-3a09ab251/"} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-3">
-              <div className="w-14 h-14 rounded-2xl bg-white/5 border border-black/5 flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/20 transition-all duration-300 group-hover:-translate-y-1 shadow-lg shadow-black/5">
-                <Linkedin className="w-6 h-6 text-foreground/40 group-hover:text-primary transition-colors" />
+              <div className="w-14 h-14 rounded-2xl bg-white/5 border border-black/5 flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/20 transition-all duration-300 shadow-lg shadow-black/5">
+                <Linkedin className="w-6 h-6 text-foreground/65 group-hover:text-primary transition-colors" />
               </div>
-              <span className="font-black uppercase tracking-[0.2em] text-[10px] text-foreground/40 group-hover:text-primary transition-colors">LinkedIn</span>
+              <span className="font-bold text-xs text-foreground/65 group-hover:text-primary transition-colors">LinkedIn</span>
            </a>
 
            <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${data?.email || "Khubaibsalman2004@gmail.com"}`} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-3">
-              <div className="w-14 h-14 rounded-2xl bg-white/5 border border-black/5 flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/20 transition-all duration-300 group-hover:-translate-y-1 shadow-lg shadow-black/5">
-                <Mail className="w-6 h-6 text-foreground/40 group-hover:text-primary transition-colors" />
+              <div className="w-14 h-14 rounded-2xl bg-white/5 border border-black/5 flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/20 transition-all duration-300 shadow-lg shadow-black/5">
+                <Mail className="w-6 h-6 text-foreground/65 group-hover:text-primary transition-colors" />
               </div>
-              <span className="font-black uppercase tracking-[0.2em] text-[10px] text-foreground/40 group-hover:text-primary transition-colors">Email</span>
+              <span className="font-bold text-xs text-foreground/65 group-hover:text-primary transition-colors">Email</span>
            </a>
         </div>
 
-        <div className="glass-card p-5 sm:p-8 md:p-10 rounded-4xl max-w-2xl mx-auto text-left shadow-2xl shadow-primary/5">
+        <div className="glass-card p-5 sm:p-8 md:p-10 rounded-4xl max-w-2xl mx-auto text-left shadow-2xl">
            <form className="space-y-6" onSubmit={handleSubmit}>
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-foreground/40 mb-2">Name</label>
-                <input name="name" type="text" value={form.name} onChange={handleChange} required placeholder="YOUR NAME" className="w-full bg-black/5 border-none rounded-xl p-4 font-bold text-sm outline-none focus:ring-2 ring-primary/20 transition-all" />
+                <label htmlFor="contact-name" className="block text-sm font-semibold text-foreground/80 mb-2">Name</label>
+                <input id="contact-name" name="name" type="text" autoComplete="name" value={form.name} onChange={handleChange} required placeholder="Your name" className="w-full bg-white border border-black/15 rounded-lg px-4 py-3 text-base outline-none focus:border-primary focus:ring-2 ring-primary/20 transition-colors" />
               </div>
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-foreground/40 mb-2">Your Email</label>
-                <input name="email" type="email" value={form.email} onChange={handleChange} required placeholder="EMAIL ADDRESS" className="w-full bg-black/5 border-none rounded-xl p-4 font-bold text-sm outline-none focus:ring-2 ring-primary/20 transition-all" />
+                <label htmlFor="contact-email" className="block text-sm font-semibold text-foreground/80 mb-2">Email</label>
+                <input id="contact-email" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} required placeholder="you@example.com" className="w-full bg-white border border-black/15 rounded-lg px-4 py-3 text-base outline-none focus:border-primary focus:ring-2 ring-primary/20 transition-colors" />
               </div>
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-foreground/40 mb-2">Message</label>
-                <textarea name="message" rows="4" value={form.message} onChange={handleChange} required placeholder="HOW CAN I HELP?" className="w-full bg-black/5 border-none rounded-xl p-4 font-bold text-sm outline-none focus:ring-2 ring-primary/20 transition-all resize-none"></textarea>
+                <label htmlFor="contact-message" className="block text-sm font-semibold text-foreground/80 mb-2">Message</label>
+                <textarea id="contact-message" name="message" rows="4" value={form.message} onChange={handleChange} required placeholder="How can I help?" className="w-full bg-white border border-black/15 rounded-lg px-4 py-3 text-base outline-none focus:border-primary focus:ring-2 ring-primary/20 transition-colors resize-none"></textarea>
               </div>
 
               {status === "sent" && (
-                <p className="text-green-600 font-black text-xs uppercase tracking-widest text-center">✓ Message sent! I will get back to you soon.</p>
+                <p role="status" className="text-green-700 font-semibold text-sm text-center">✓ Message sent! I will get back to you soon.</p>
               )}
               {status === "error" && (
-                <p className="text-red-500 font-black text-xs uppercase tracking-widest text-center">✗ Something went wrong. Please try again.</p>
+                <p role="alert" className="text-red-700 font-semibold text-sm text-center">✗ Something went wrong. Please try again.</p>
               )}
 
-              <button type="submit" disabled={status === "sending"} className="btn-primary w-full py-5 rounded-2xl font-black uppercase tracking-[0.2em] shadow-xl shadow-primary/20 disabled:opacity-50">
-                 {status === "sending" ? "SENDING..." : "SUBMIT"}
+              <button type="submit" disabled={status === "sending"} className="btn-primary w-full py-5 rounded-2xl font-bold shadow-xl disabled:opacity-50">
+                 {status === "sending" ? "Sending..." : "Send message"}
               </button>
            </form>
         </div>

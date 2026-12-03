@@ -7,10 +7,10 @@ import { useState } from "react";
 import { X, Trophy, Medal, Star, Award } from "lucide-react";
 
 const badgeStyles = {
-  gold: "bg-yellow-400 text-yellow-900 font-black shadow-lg shadow-yellow-400/40",
-  silver: "bg-slate-200 text-slate-800 font-black shadow-lg shadow-slate-400/40",
-  special: "bg-purple-500 text-white font-black shadow-lg shadow-purple-500/40",
-  academic: "bg-blue-500 text-white font-black shadow-lg shadow-blue-500/40",
+  gold: "bg-yellow-400 text-yellow-900 font-bold shadow-lg shadow-yellow-400/40",
+  silver: "bg-slate-200 text-slate-800 font-bold shadow-lg shadow-slate-400/40",
+  special: "bg-purple-500 text-white font-bold shadow-lg shadow-purple-500/40",
+  academic: "bg-blue-500 text-white font-bold shadow-lg shadow-blue-500/40",
 };
 
 const iconColors = {
@@ -50,7 +50,7 @@ export default function Achievements({ data, id }) {
             viewport={{ once: true }}
             transition={{ delay: i * 0.05 }}
             onClick={() => openModal(ach)}
-            className="glass-card rounded-3xl overflow-hidden cursor-pointer group hover:-translate-y-1 transition-all duration-300 hover:shadow-xl hover:shadow-primary/10"
+            className="glass-card rounded-3xl overflow-hidden cursor-pointer group transition-all duration-300"
           >
             {/* Certificate thumbnail */}
             <div className="relative w-full h-64 bg-black/20 overflow-hidden">
@@ -65,7 +65,7 @@ export default function Achievements({ data, id }) {
               <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
               {/* Badge */}
               <span
-                className={`absolute top-3 right-3 text-[10px] uppercase tracking-widest px-3 py-1 rounded-full ${badgeStyles[ach.badgeType]}`}
+                className={`absolute top-3 right-3 text-xs   px-3 py-1 rounded-full ${badgeStyles[ach.badgeType]}`}
               >
                 {ach.badge}
               </span>
@@ -81,10 +81,10 @@ export default function Achievements({ data, id }) {
                   {ach.badgeType === 'academic' && <Star size={18} />}
                 </span>
                 <div>
-                  <h3 className="text-sm font-black uppercase tracking-tight text-foreground leading-snug group-hover:text-primary transition-colors">
+                  <h3 className="text-sm font-bold tracking-tight text-foreground leading-snug group-hover:text-primary transition-colors">
                     {ach.title}
                   </h3>
-                  <p className="text-[10px] font-semibold text-foreground/40 uppercase tracking-widest mt-0.5">
+                  <p className="text-xs font-semibold text-foreground/65 mt-0.5">
                     {ach.org}
                   </p>
                 </div>
@@ -94,7 +94,7 @@ export default function Achievements({ data, id }) {
                 {ach.points.map((pt, j) => (
                   <li
                     key={j}
-                    className="text-[11px] text-foreground/55 font-medium leading-relaxed flex gap-2"
+                    className="text-xs text-foreground/65 font-medium leading-relaxed flex gap-2"
                   >
                     <span className="text-primary mt-0.5 shrink-0">▸</span>
                     {pt}
@@ -102,7 +102,7 @@ export default function Achievements({ data, id }) {
                 ))}
               </ul>
               {ach.extraImages && (
-                <p className="text-[9px] text-primary/60 font-bold uppercase tracking-widest">
+                <p className="text-xs text-primary font-bold">
                   +{ach.extraImages.length} more certificates →
                 </p>
               )}
@@ -181,15 +181,15 @@ export default function Achievements({ data, id }) {
                     {selected.badgeType === 'academic' && <Star size={18} />}
                   </span>
                   <div>
-                    <h2 className="text-base font-black uppercase tracking-tight text-foreground leading-snug">
+                    <h2 className="text-base font-bold tracking-tight text-foreground leading-snug">
                       {selected.title}
                     </h2>
-                    <p className="text-[10px] font-semibold text-foreground/40 uppercase tracking-widest mt-0.5">
+                    <p className="text-xs font-semibold text-foreground/65 mt-0.5">
                       {selected.org}
                     </p>
                   </div>
                   <span
-                    className={`ml-auto shrink-0 text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full ${badgeStyles[selected.badgeType]}`}
+                    className={`ml-auto shrink-0 text-xs font-bold   px-3 py-1.5 rounded-full ${badgeStyles[selected.badgeType]}`}
                   >
                     {selected.badge}
                   </span>
@@ -199,7 +199,7 @@ export default function Achievements({ data, id }) {
                   {selected.points.map((pt, j) => (
                     <li
                       key={j}
-                      className="text-sm text-foreground/60 font-medium leading-relaxed flex gap-2"
+                      className="text-sm text-foreground/65 font-medium leading-relaxed flex gap-2"
                     >
                       <span className="text-primary mt-0.5 shrink-0">▸</span>
                       {pt}

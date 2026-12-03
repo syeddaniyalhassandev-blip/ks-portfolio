@@ -73,7 +73,7 @@ export default function CustomBlock({ data, id }) {
             {previewParagraphs.map((paragraph, idx) => (
               <p
                 key={idx}
-                className="text-sm sm:text-base text-foreground/80 leading-relaxed font-medium text-justify"
+                className="text-base text-foreground/80 leading-relaxed"
               >
                 {paragraph}
               </p>
@@ -92,7 +92,7 @@ export default function CustomBlock({ data, id }) {
                   {remainingParagraphs.map((paragraph, idx) => (
                     <p
                       key={idx + previewParagraphs.length}
-                      className="text-sm sm:text-base text-foreground/80 leading-relaxed font-medium text-center"
+                      className="text-base text-foreground/80 leading-relaxed"
                     >
                       {paragraph}
                     </p>
@@ -111,7 +111,7 @@ export default function CustomBlock({ data, id }) {
               <button
                 type="button"
                 onClick={handleToggleExpand}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-white border border-primary hover:bg-white hover:text-primary hover:border-primary/40 font-bold text-xs uppercase tracking-wider transition-all duration-300 cursor-pointer shadow-md hover:shadow-lg group"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-white border border-primary hover:bg-white hover:text-primary hover:border-primary/40 font-bold text-xs transition-all duration-300 cursor-pointer shadow-md group"
               >
                 <span>
                   {isExpanded ? "Show Less" : "Show More"}
