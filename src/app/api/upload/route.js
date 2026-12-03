@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { put } from '@vercel/blob';
+import { isAdmin } from '@/lib/auth';
 
 export async function POST(request) {
   try {
     // 1. Check Auth
     const cookieStore = await cookies();
-    const token = cookieStore.get('admin_token');
-    if (!token || token.value !== 'authenticated') {
+    if (!isAdmin(cookieStore)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

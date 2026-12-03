@@ -1,40 +1,47 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import {
+  COOKIE_NAME,
+  SESSION_SECONDS,
+  isAdmin,
+  isValidPassword,
+  createSessionToken,
+} from '@/lib/auth';
 
 export async function POST(request) {
   try {
+    if (!process.env.ADMIN_PASSWORD) {
+      console.error('ADMIN_PASSWORD is not set; admin login is disabled');
+      return NextResponse.json({ error: 'Admin login is not configured' }, { status: 500 });
+    }
+
     const { password } = await request.json();
 
-    if (password === process.env.ADMIN_PASSWORD) {
-      const cookieStore = await cookies();
-      cookieStore.set('admin_token', 'authenticated', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 7 // 1 week
-      });
-      return NextResponse.json({ success: true });
-    } else {
-      return NextResponse.json({ error: "Incorrect password" }, { status: 401 });
+    if (!isValidPassword(password)) {
+      return NextResponse.json({ error: 'Incorrect password' }, { status: 401 });
     }
-  } catch (error) {
-    return NextResponse.json({ error: "Authentication failed" }, { status: 500 });
+
+    const cookieStore = await cookies();
+    cookieStore.set(COOKIE_NAME, createSessionToken(), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: SESSION_SECONDS,
+    });
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: 'Authentication failed' }, { status: 500 });
   }
 }
 
 export async function GET() {
   const cookieStore = await cookies();
-  const token = cookieStore.get('admin_token');
-  
-  if (token && token.value === 'authenticated') {
-    return NextResponse.json({ authenticated: true });
-  }
-  
-  return NextResponse.json({ authenticated: false });
+  return NextResponse.json({ authenticated: isAdmin(cookieStore) });
 }
 
 export async function DELETE() {
   const cookieStore = await cookies();
-  cookieStore.delete('admin_token');
+  cookieStore.delete(COOKIE_NAME);
   return NextResponse.json({ success: true });
 }

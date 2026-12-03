@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 
@@ -31,6 +31,18 @@ export default function Navbar({ navLinks = [] }) {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
     };
+  }, []);
+
+  // Close any open menu with the Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setExploreOpen(false);
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   if (pathname?.startsWith("/admin")) return null;
@@ -67,6 +79,8 @@ export default function Navbar({ navLinks = [] }) {
               <div className="relative" ref={exploreRef}>
                 <button
                   onClick={() => setExploreOpen(prev => !prev)}
+                  aria-expanded={exploreOpen}
+                  aria-haspopup="true"
                   className={`flex items-center gap-1 text-xs font-bold uppercase tracking-widest transition-colors hover:text-primary focus:outline-none ${scrolled ? 'text-foreground/70' : 'text-white/90 drop-shadow'}`}
                 >
                   Explore
@@ -76,6 +90,7 @@ export default function Navbar({ navLinks = [] }) {
                   />
                 </button>
 
+                <AnimatePresence>
                 {exploreOpen && (
                   <motion.div
                     initial={{ opacity: 0, y: 6 }}
@@ -96,6 +111,7 @@ export default function Navbar({ navLinks = [] }) {
                     ))}
                   </motion.div>
                 )}
+                </AnimatePresence>
               </div>
             )}
           </div>
@@ -104,6 +120,8 @@ export default function Navbar({ navLinks = [] }) {
           <div className="md:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
+              aria-label={isOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isOpen}
               className={`p-2 transition-colors ${scrolled ? 'text-foreground' : 'text-white drop-shadow-lg'}`}
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { isAdmin } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { kv } from '@vercel/kv';
 import fs from 'fs';
@@ -71,34 +72,55 @@ export async function POST(request) {
   try {
     // 1. Check auth
     const cookieStore = await cookies();
-    const token = cookieStore.get('admin_token');
-    
-    if (!token || token.value !== 'authenticated') {
+    if (!isAdmin(cookieStore)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // 2. Read new data (Expects { sections: [...] })
+    // 2. Read and validate new data (Expects { sections: [...] })
     const body = await request.json();
-    const newSections = body.sections || [];
+    const newSections = body.sections;
 
-    // 3. Update Database 
-    // Optimization: We remove the explicit transaction here because some cloud DBs 
-    // (like db.prisma.io) have trouble starting transactions within time limits on low tiers.
-    // For a single-user portfolio, sequential operations are safe and faster.
-    
-    await prisma.portfolioSection.deleteMany(); // Clear old
-    
-    if (newSections.length > 0) {
-        await prisma.portfolioSection.createMany({
-            data: newSections.map((section, index) => ({
-                id: section.id,
-                type: section.type,
-                navTitle: section.navTitle,
-                data: JSON.parse(JSON.stringify(section.data)), // Ensure it's a clean JSON object
-                order: index
-            }))
-        });
+    if (!Array.isArray(newSections) || newSections.length === 0) {
+      return NextResponse.json(
+        { error: "Refusing to save: 'sections' must be a non-empty array" },
+        { status: 400 }
+      );
     }
+
+    const ids = new Set();
+    for (const section of newSections) {
+      if (!section?.id || !section.type || !section.navTitle) {
+        return NextResponse.json(
+          { error: "Every section needs an id, type and navTitle" },
+          { status: 400 }
+        );
+      }
+      if (ids.has(section.id)) {
+        return NextResponse.json({ error: `Duplicate section id: ${section.id}` }, { status: 400 });
+      }
+      ids.add(section.id);
+    }
+
+    // 3. Update Database
+    // Upsert the new sections first, then remove only the ones that no longer exist.
+    // The old delete-everything-then-recreate approach left the site empty if it failed halfway.
+    // (No explicit transaction: some cloud DBs have trouble starting them within time limits.)
+    await Promise.all(
+      newSections.map((section, index) => {
+        const fields = {
+          type: section.type,
+          navTitle: section.navTitle,
+          data: JSON.parse(JSON.stringify(section.data ?? {})), // Ensure it's a clean JSON object
+          order: index,
+        };
+        return prisma.portfolioSection.upsert({
+          where: { id: section.id },
+          create: { id: section.id, ...fields },
+          update: fields,
+        });
+      })
+    );
+    await prisma.portfolioSection.deleteMany({ where: { id: { notIn: [...ids] } } });
 
     // 4. Revalidate public site so order change is visible immediately
     revalidatePath('/');
