@@ -77,7 +77,7 @@ export default function CustomBlock({ data, id }) {
                 key={idx}
                 value={paragraph}
                 style={textStyleCss(data.contentStyles?.[idx])}
-                className="text-base text-foreground/80 leading-relaxed"
+                className="text-base text-foreground/80 leading-relaxed text-justify hyphens-auto"
               />
             ))}
 
@@ -94,7 +94,7 @@ export default function CustomBlock({ data, id }) {
                       key={idx + previewParagraphs.length}
                       value={paragraph}
                       style={textStyleCss(data.contentStyles?.[idx + previewParagraphs.length])}
-                      className="text-base text-foreground/80 leading-relaxed"
+                      className="text-base text-foreground/80 leading-relaxed text-justify hyphens-auto"
                     />
                   ))}
                 </div>

@@ -49,7 +49,7 @@ export default function Projects({ data, id }) {
                 <RichText
                   value={proj.desc}
                   style={textStyleCss(proj.descStyle)}
-                  className="text-xs text-foreground/70 font-medium leading-relaxed"
+                  className="text-xs text-foreground/70 font-medium leading-relaxed text-justify hyphens-auto"
                 />
               </div>
 

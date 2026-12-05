@@ -74,7 +74,7 @@ export default function Experience({ data, id }) {
                       <RichText
                         value={exp.desc}
                         style={textStyleCss(exp.descStyle)}
-                        className="text-sm md:text-base text-foreground/70 font-medium leading-relaxed"
+                        className="text-sm md:text-base text-foreground/70 font-medium leading-relaxed text-justify hyphens-auto"
                       />
                     </div>
 

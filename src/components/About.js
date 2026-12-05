@@ -14,7 +14,7 @@ export default function About({ data, id }) {
             key={i}
             value={p}
             style={textStyleCss(data?.paragraphStyles?.[i])}
-            className="text-base lg:text-lg text-foreground/75 leading-relaxed"
+            className="text-base lg:text-lg text-foreground/75 leading-relaxed text-justify hyphens-auto"
           />
         ))}
       </div>

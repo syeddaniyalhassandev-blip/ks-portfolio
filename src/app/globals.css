@@ -253,6 +253,15 @@ h3 {
 /* The editing surface in the admin */
 .rich-editor {
   line-height: 1.6;
+  text-align: justify;
+}
+/* What you type shows in the site's fonts, so a font change is visible right away */
+.admin-root .rich-editor,
+.admin-root .rich-editor * {
+  font-family: var(--font-sans);
+}
+.admin-root .rich-editor :is(h2, h3, h4) {
+  font-family: var(--font-heading, var(--font-sans));
 }
 .rich-editor p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);

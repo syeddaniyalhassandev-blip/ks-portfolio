@@ -23,12 +23,12 @@ export default function Testimonials({ data, id }) {
               {hasHtml(testimonial.feedback) ? (
                 <RichText
                   value={testimonial.feedback}
-                  className="text-sm md:text-base text-foreground/70 font-medium leading-relaxed mb-8 relative z-10"
+                  className="text-sm md:text-base text-foreground/70 font-medium leading-relaxed text-justify hyphens-auto mb-8 relative z-10"
                 />
               ) : (
                 <p
                   style={textStyleCss(testimonial.feedbackStyle)}
-                  className="text-sm md:text-base text-foreground/70 italic font-medium leading-relaxed mb-8 relative z-10"
+                  className="text-sm md:text-base text-foreground/70 italic font-medium leading-relaxed text-justify hyphens-auto mb-8 relative z-10"
                 >
                   &ldquo;{testimonial.feedback}&rdquo;
                 </p>
