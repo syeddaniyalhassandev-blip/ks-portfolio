@@ -154,20 +154,9 @@ const TITLE_SIZE = {
   md: "text-lg sm:text-xl",
   lg: "text-xl sm:text-2xl",
 };
-const NAME_COLUMNS_RIGHT = {
-  sm: "lg:grid-cols-[1.4fr_0.8fr]",
-  md: "lg:grid-cols-[1.05fr_1fr]",
-  lg: "lg:grid-cols-[0.8fr_1.2fr]",
-};
-const NAME_COLUMNS_LEFT = {
-  sm: "lg:grid-cols-[0.8fr_1.4fr]",
-  md: "lg:grid-cols-[1fr_1.05fr]",
-  lg: "lg:grid-cols-[1.2fr_0.8fr]",
-};
 const VISUAL_WIDTH = {
   sm: "max-w-xs lg:max-w-sm",
   md: "max-w-lg lg:max-w-none",
-  lg: "max-w-xl lg:max-w-none",
 };
 const SHAPE = {
   rounded: "rounded-2xl",
@@ -250,15 +239,9 @@ export default function Hero({ data, id }) {
   // "My own picture" without a picture yet falls back to the drawing instead of an empty hole.
   const visual = hero.visual === "image" && !hero.visualImage ? "schematic" : hero.visual;
   const hasVisual = visual !== "none";
-  const centered = hero.align === "center";
-  const stacked = centered || !hasVisual;
-  const visualFirst = hero.visualPosition === "left";
-
-  const columns = stacked
-    ? "grid-cols-1"
-    : visualFirst
-      ? NAME_COLUMNS_LEFT[hero.visualSize]
-      : NAME_COLUMNS_RIGHT[hero.visualSize];
+  // The layout is fixed: text on the left, picture on the right. Without a picture the text stands alone.
+  const stacked = !hasVisual;
+  const columns = stacked ? "grid-cols-1" : "lg:grid-cols-[1.05fr_1fr]";
 
   const name = data?.name || "Engr. Khubaib Salman";
 
@@ -270,9 +253,7 @@ export default function Hero({ data, id }) {
       <div
         className={`relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 pt-28 pb-16 grid gap-12 lg:gap-8 items-center ${columns}`}
       >
-        <div
-          className={`${stacked ? "max-w-3xl w-full" : ""} ${centered ? "mx-auto text-center" : ""}`}
-        >
+        <div className={stacked ? "max-w-3xl w-full" : ""}>
           <motion.h1
             {...rise(0.08)}
             className={`${NAME_SIZE[hero.nameSize]} font-medium text-[#eef0f5] leading-[1.05] tracking-[-0.03em] text-balance`}
@@ -294,10 +275,7 @@ export default function Hero({ data, id }) {
             />
           </motion.p>
 
-          <motion.div
-            {...rise(0.24)}
-            className={`mt-10 flex flex-col sm:flex-row gap-3 ${centered ? "sm:justify-center" : ""}`}
-          >
+          <motion.div {...rise(0.24)} className="mt-10 flex flex-col sm:flex-row gap-3">
             {data?.showResume !== false && (
               <a
                 href={data?.cvPath || "/Khubaib_Salman_CV.pdf"}
@@ -329,9 +307,7 @@ export default function Hero({ data, id }) {
                   animate: { opacity: 1 },
                   transition: { duration: 0.6, delay: 0.2 },
                 })}
-            className={`w-full mx-auto ${VISUAL_WIDTH[hero.visualSize]} ${
-              visualFirst && !stacked ? "lg:order-first" : ""
-            }`}
+            className={`w-full mx-auto ${VISUAL_WIDTH[hero.visualSize]}`}
           >
             {visual === "image" ? (
               <HeroPicture hero={hero} alt={name} />

@@ -2,7 +2,6 @@
 
 import { SectionMap } from "@/components/SectionMap";
 import { metaFor } from "./config";
-import { SiteSettingsContext } from "@/components/SiteSettings";
 import { fontStack } from "@/lib/siteSettings";
 
 /** Renders the real public-site component with the current (unpublished) data. */
@@ -31,9 +30,7 @@ export default function Preview({ section, site }) {
           "--font-heading": fontStack(site.fonts.heading),
         }}
       >
-        <SiteSettingsContext.Provider value={site}>
-          <Component data={section.data} id={`preview-${section.id}`} />
-        </SiteSettingsContext.Provider>
+        <Component data={section.data} id={`preview-${section.id}`} />
       </div>
     </div>
   );

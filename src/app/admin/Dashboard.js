@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowDown, ArrowUp, Eye, Pencil, Trash2 } from "lucide-react";
 import { usePortfolio } from "@/hooks/usePortfolio";
 import { APPEARANCE_ID, metaFor, defaultDataFor } from "./config";
-import { normalizeSite, normalizeSectionStyle } from "@/lib/siteSettings";
-import { AppearancePanel, SectionStyleCard } from "./AppearanceEditors";
+import { normalizeSite } from "@/lib/siteSettings";
+import { AppearancePanel } from "./AppearanceEditors";
 import { UploadContext, TextField } from "./fields";
 import SidebarNav from "./SidebarNav";
 import Header from "./Header";
@@ -91,28 +91,7 @@ export default function Dashboard({ onLogout }) {
       )
     );
 
-  const patchSectionStyle = (sectionId, patch) =>
-    setSections((prev) =>
-      prev.map((s) => {
-        if (s.type !== "Hero") return s;
-        const current = normalizeSite(s.data?.site);
-        const next = {
-          ...current,
-          sections: {
-            ...current.sections,
-            [sectionId]: { ...normalizeSectionStyle(current.sections[sectionId]), ...patch },
-          },
-        };
-        return { ...s, data: { ...(s.data || {}), site: next } };
-      })
-    );
-
   const patchActive = (patch) => {
-    // Renaming the link ID must not lose the section's alignment settings.
-    if (patch.id && patch.id !== active.id && site.sections[active.id]) {
-      const { [active.id]: moved, ...rest } = site.sections;
-      patchSite({ ...site, sections: { ...rest, [patch.id]: moved } });
-    }
     setSections((prev) => prev.map((s) => (s.id === active.id ? { ...s, ...patch } : s)));
     if (patch.id) setActiveId(patch.id);
   };
@@ -361,8 +340,8 @@ export default function Dashboard({ onLogout }) {
                 <div className="max-w-2xl">
                   <h1 className="text-xl font-semibold text-neutral-900">Site appearance</h1>
                   <p className="mt-1 text-neutral-500">
-                    The logo, fonts and text size of your whole website. Alignment for each section
-                    is on that section’s page.
+                    The logo, fonts and text size of your whole website. Format each paragraph with
+                    the toolbar above it.
                   </p>
                 </div>
                 <AppearancePanel site={site} onChange={patchSite} />
@@ -420,13 +399,6 @@ export default function Dashboard({ onLogout }) {
                 ) : (
                   <>
                     <SectionEditor section={active} onChange={(d) => patchActive({ data: d })} />
-
-                    {!isHero && (
-                      <SectionStyleCard
-                        style={site.sections[active.id]}
-                        onChange={(patch) => patchSectionStyle(active.id, patch)}
-                      />
-                    )}
 
                     <section className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-6">
                       <h2 className="mb-4 text-base font-semibold text-neutral-900">

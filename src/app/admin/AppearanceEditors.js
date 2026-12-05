@@ -1,25 +1,19 @@
 "use client";
 
-import { AlignCenter, AlignLeft, AlignRight, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import Logo from "@/components/Logo";
 import {
-  ALIGN_OPTIONS,
   FONT_OPTIONS,
   HERO_NAME_SIZES,
   HERO_RATIOS,
   HERO_SHAPES,
   HERO_VISUAL_OPTIONS,
   HERO_VISUAL_SIZES,
-  SECTION_TITLE_SIZES,
   SITE_DEFAULTS,
   fontStack,
   normalizeHero,
-  normalizeSectionStyle,
 } from "@/lib/siteSettings";
 import { Card, ImageField, RangeField, Segmented, SelectField, TextField } from "./fields";
-
-const ALIGN_ICONS = { left: AlignLeft, center: AlignCenter, right: AlignRight };
-const withIcons = (opts) => opts.map((o) => ({ ...o, icon: ALIGN_ICONS[o.value] }));
 
 const FONT_SELECT = FONT_OPTIONS.map((f) => ({ value: f.value, label: f.label }));
 const WEIGHTS = [
@@ -175,22 +169,14 @@ export function HeroLayoutCard({ data, onChange }) {
   const h = normalizeHero(data);
   const set = (patch) => onChange({ ...data, ...patch });
   const showsPicture = h.visual !== "none";
-  const stacked = h.align === "center";
 
   return (
     <Card
-      title="Layout and picture"
-      description="How the top of your page is arranged, and the picture beside your name."
+      title="Picture and text size"
+      description="The size of your name and job title, and the picture beside them."
     >
       <div className="space-y-6">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Segmented
-            label="Text alignment"
-            value={h.align}
-            onChange={(v) => set({ align: v })}
-            options={withIcons(ALIGN_OPTIONS.filter((o) => o.value !== "right"))}
-            help="Centred puts the picture under your name."
-          />
           <Segmented
             label="Name size"
             value={h.nameSize}
@@ -227,13 +213,6 @@ export function HeroLayoutCard({ data, onChange }) {
         {showsPicture && (
           <div className="grid gap-5 sm:grid-cols-2">
             <Segmented
-              label="Picture position"
-              value={h.visualPosition}
-              onChange={(v) => set({ visualPosition: v })}
-              options={withIcons(ALIGN_OPTIONS.filter((o) => o.value !== "center"))}
-              help={stacked ? "Only used when the text is aligned left." : undefined}
-            />
-            <Segmented
               label="Picture size"
               value={h.visualSize}
               onChange={(v) => set({ visualSize: v })}
@@ -268,35 +247,6 @@ export function HeroLayoutCard({ data, onChange }) {
             )}
           </div>
         )}
-      </div>
-    </Card>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Per-section heading and text alignment                              */
-/* ------------------------------------------------------------------ */
-
-export function SectionStyleCard({ style, onChange }) {
-  const st = normalizeSectionStyle(style);
-  return (
-    <Card
-      title="Section heading"
-      description="Alignment and size of this section’s heading. Format each paragraph with the toolbar above it."
-    >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Segmented
-          label="Heading alignment"
-          value={st.align}
-          onChange={(v) => onChange({ align: v })}
-          options={withIcons(ALIGN_OPTIONS)}
-        />
-        <Segmented
-          label="Heading size"
-          value={st.titleSize}
-          onChange={(v) => onChange({ titleSize: v })}
-          options={SECTION_TITLE_SIZES}
-        />
       </div>
     </Card>
   );

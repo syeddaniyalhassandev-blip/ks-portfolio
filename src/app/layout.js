@@ -12,7 +12,6 @@ import {
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import prisma from "@/lib/prisma";
-import { SiteSettingsProvider } from "@/components/SiteSettings";
 import { fontStack, normalizeSite } from "@/lib/siteSettings";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/site";
 
@@ -124,10 +123,8 @@ export default async function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <body className={`font-sans antialiased selection:bg-primary/20`} suppressHydrationWarning>
-        <SiteSettingsProvider site={site}>
-          <Navbar navLinks={navLinks} logo={site.logo} />
-          {children}
-        </SiteSettingsProvider>
+        <Navbar navLinks={navLinks} logo={site.logo} />
+        {children}
       </body>
     </html>
   );
