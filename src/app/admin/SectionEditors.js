@@ -18,6 +18,7 @@ import {
 import { LIST_CONFIG, metaFor } from "./config";
 import { confirmDialog } from "./notify";
 import Drawer from "./Drawer";
+import { HeroLayoutCard } from "./AppearanceEditors";
 
 /* ------------------------------------------------------------------ */
 /* One field inside a list item                                        */
@@ -261,48 +262,51 @@ function ListEditor({ type, items, onChange }) {
 function HeroEditor({ data, onChange }) {
   const set = (patch) => onChange({ ...data, ...patch });
   return (
-    <Card>
-      <div className="space-y-6">
-        <TextField
-          label="Your name"
-          value={data.name}
-          onChange={(v) => set({ name: v })}
-          placeholder="Engr. Khubaib Salman"
-          help="Shown after “Hi, I am”."
-        />
-        <StringListField
-          label="Job titles"
-          help="These rotate under your name, one at a time."
-          value={data.titles}
-          onChange={(v) => set({ titles: v })}
-          itemLabel="title"
-          addLabel="Add a title"
-          placeholder="Mechatronics Engineer"
-        />
-        <ImageField
-          label="Your CV"
-          help="A PDF visitors can view or download."
-          value={data.cvPath}
-          onChange={(v) => set({ cvPath: v })}
-          accept=".pdf"
-          noun="a PDF"
-        />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Toggle
-            label="“View resume” button"
-            help="Opens the CV in a new tab."
-            checked={data.showResume !== false}
-            onChange={(v) => set({ showResume: v })}
+    <>
+      <Card>
+        <div className="space-y-6">
+          <TextField
+            label="Your name"
+            value={data.name}
+            onChange={(v) => set({ name: v })}
+            placeholder="Engr. Khubaib Salman"
+            help="Shown after “Hi, I am”."
           />
-          <Toggle
-            label="“Download CV” button"
-            help="Downloads the CV file."
-            checked={data.showDownload !== false}
-            onChange={(v) => set({ showDownload: v })}
+          <StringListField
+            label="Job titles"
+            help="These rotate under your name, one at a time."
+            value={data.titles}
+            onChange={(v) => set({ titles: v })}
+            itemLabel="title"
+            addLabel="Add a title"
+            placeholder="Mechatronics Engineer"
           />
+          <ImageField
+            label="Your CV"
+            help="A PDF visitors can view or download."
+            value={data.cvPath}
+            onChange={(v) => set({ cvPath: v })}
+            accept=".pdf"
+            noun="a PDF"
+          />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Toggle
+              label="“View resume” button"
+              help="Opens the CV in a new tab."
+              checked={data.showResume !== false}
+              onChange={(v) => set({ showResume: v })}
+            />
+            <Toggle
+              label="“Download CV” button"
+              help="Downloads the CV file."
+              checked={data.showDownload !== false}
+              onChange={(v) => set({ showDownload: v })}
+            />
+          </div>
         </div>
-      </div>
-    </Card>
+      </Card>
+      <HeroLayoutCard data={data} onChange={onChange} />
+    </>
   );
 }
 

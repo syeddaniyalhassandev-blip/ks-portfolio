@@ -4,8 +4,12 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
+import Logo from "./Logo";
+import { SITE_DEFAULTS } from "@/lib/siteSettings";
 
-export default function Navbar({ navLinks = [] }) {
+const DEFAULT_LOGO = SITE_DEFAULTS.logo;
+
+export default function Navbar({ navLinks = [], logo }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
@@ -58,9 +62,10 @@ export default function Navbar({ navLinks = [] }) {
           {/* Logo */}
           <a
             href="#home"
-            className={`text-xl font-semibold tracking-tight transition-colors hover:text-primary ${scrolled ? "text-foreground" : "text-white"}`}
+            aria-label="Back to the top"
+            className={`transition-colors hover:text-primary ${scrolled ? "text-foreground" : "text-white"}`}
           >
-            KS
+            <Logo logo={logo || DEFAULT_LOGO} />
           </a>
 
           {/* Desktop Nav */}

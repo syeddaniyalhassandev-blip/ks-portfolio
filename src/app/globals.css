@@ -92,17 +92,44 @@ body {
   }
 }
 
+/* Headings follow the heading font chosen in the admin (falls back to the body font) */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading, var(--font-sans));
+}
+
+/* The admin always keeps its own size, whatever text size the site uses */
+html:has(.admin-root) {
+  font-size: 100% !important;
+}
+
+/* ...except the live previews, which show the fonts chosen for the site */
+.admin-root .admin-preview,
+.admin-root .admin-preview * {
+  font-family: var(--font-sans);
+}
+.admin-root .admin-preview :is(h1, h2, h3, h4),
+.admin-root .admin-preview :is(h1, h2, h3, h4) * {
+  font-family: var(--font-heading, var(--font-sans));
+}
+.admin-root .admin-preview .font-mono,
+.admin-root .admin-preview .font-mono * {
+  font-family: var(--font-mono);
+}
+
 /* Admin panel uses the same family as the site */
 .admin-root,
 .admin-root * {
-  font-family: var(--font-sans);
+  font-family: var(--font-geist), system-ui, sans-serif;
 }
 
 /* SweetAlert2 in the admin: match the panel instead of the library default */
 .swal2-container,
 .swal2-popup,
 .swal2-popup * {
-  font-family: var(--font-sans);
+  font-family: var(--font-geist), system-ui, sans-serif;
 }
 .swal2-popup.admin-swal {
   border-radius: 16px;

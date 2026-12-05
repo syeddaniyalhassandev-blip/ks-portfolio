@@ -13,6 +13,9 @@ import {
   Images,
 } from "lucide-react";
 
+/** Sidebar id of the "Site appearance" page (it is not a real section). */
+export const APPEARANCE_ID = "__appearance";
+
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const count = (d) => (Array.isArray(d) ? d.length : 0);
 

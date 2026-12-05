@@ -145,6 +145,75 @@ export function SelectField({ label, help, value, onChange, options, className }
   );
 }
 
+/** A row of buttons where exactly one is chosen (alignment, size...). */
+export function Segmented({ label, help, value, onChange, options, className }) {
+  return (
+    <Field label={label} help={help} className={className}>
+      <div
+        role="radiogroup"
+        aria-label={label}
+        className="inline-flex flex-wrap gap-1 rounded-lg bg-neutral-100 p-1"
+      >
+        {options.map((o) => {
+          const on = value === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(o.value)}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                on
+                  ? "bg-white text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
+                  : "text-neutral-600 hover:text-neutral-900"
+              }`}
+            >
+              {o.icon && <o.icon size={15} strokeWidth={1.5} />}
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+    </Field>
+  );
+}
+
+/** A slider with the current number shown next to it. */
+export function RangeField({
+  label,
+  help,
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  unit = "",
+  className,
+}) {
+  const id = useId();
+  return (
+    <Field label={label} help={help} htmlFor={id} className={className}>
+      <div className="flex items-center gap-4">
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="h-2 min-w-0 flex-1 cursor-pointer accent-primary"
+        />
+        <span className="w-16 shrink-0 text-right text-sm tabular-nums text-neutral-700">
+          {value}
+          {unit}
+        </span>
+      </div>
+    </Field>
+  );
+}
+
 export function Toggle({ label, help, checked, onChange }) {
   const id = useId();
   return (

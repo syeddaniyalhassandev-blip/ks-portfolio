@@ -1,6 +1,6 @@
-import crypto from 'crypto';
+import crypto from "crypto";
 
-export const COOKIE_NAME = 'admin_token';
+export const COOKIE_NAME = "admin_token";
 export const SESSION_SECONDS = 60 * 60 * 24 * 7; // 1 week
 
 // The signing key is derived from ADMIN_PASSWORD, so changing the password
@@ -11,7 +11,7 @@ function getSecret() {
 }
 
 function sign(payload, secret) {
-  return crypto.createHmac('sha256', secret).update(payload).digest('hex');
+  return crypto.createHmac("sha256", secret).update(payload).digest("hex");
 }
 
 function safeEqual(a, b) {
@@ -23,15 +23,15 @@ function safeEqual(a, b) {
 /** Constant-time password check. Always false if ADMIN_PASSWORD is unset or empty. */
 export function isValidPassword(input) {
   const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || typeof input !== 'string' || input.length === 0) return false;
-  const hash = (v) => crypto.createHash('sha256').update(v).digest();
+  if (!expected || typeof input !== "string" || input.length === 0) return false;
+  const hash = (v) => crypto.createHash("sha256").update(v).digest();
   return crypto.timingSafeEqual(hash(input), hash(expected));
 }
 
 /** Creates a signed token of the form `<expiresAtMs>.<hmac>`. */
 export function createSessionToken() {
   const secret = getSecret();
-  if (!secret) throw new Error('ADMIN_PASSWORD is not configured');
+  if (!secret) throw new Error("ADMIN_PASSWORD is not configured");
   const expires = Date.now() + SESSION_SECONDS * 1000;
   return `${expires}.${sign(String(expires), secret)}`;
 }
@@ -39,8 +39,8 @@ export function createSessionToken() {
 /** True only for an unexpired token signed with the current ADMIN_PASSWORD. */
 export function verifySessionToken(token) {
   const secret = getSecret();
-  if (!secret || typeof token !== 'string') return false;
-  const [expires, signature] = token.split('.');
+  if (!secret || typeof token !== "string") return false;
+  const [expires, signature] = token.split(".");
   if (!expires || !signature) return false;
   if (!(Number(expires) > Date.now())) return false;
   return safeEqual(signature, sign(expires, secret));

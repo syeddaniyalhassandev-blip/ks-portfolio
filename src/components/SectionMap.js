@@ -23,5 +23,5 @@ export const SectionMap = {
   Testimonials,
   Contact,
   CustomBlock,
-  Gallery
+  Gallery,
 };

@@ -1,7 +1,7 @@
 "use client";
 
-import { ExternalLink, LayoutDashboard, LogOut, Plus, X } from "lucide-react";
-import { metaFor } from "./config";
+import { ExternalLink, LayoutDashboard, LogOut, Palette, Plus, X } from "lucide-react";
+import { APPEARANCE_ID, metaFor } from "./config";
 
 function NavItem({ icon: Icon, label, badge, active, onClick }) {
   return (
@@ -66,12 +66,20 @@ export default function SidebarNav({
       <nav aria-label="Main" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
         <div>
           <p className="mb-2 px-3 text-xs font-medium text-[#85858b]">Overview</p>
-          <NavItem
-            icon={LayoutDashboard}
-            label="Dashboard"
-            active={activeId === null}
-            onClick={() => onSelect(null)}
-          />
+          <div className="space-y-0.5">
+            <NavItem
+              icon={LayoutDashboard}
+              label="Dashboard"
+              active={activeId === null}
+              onClick={() => onSelect(null)}
+            />
+            <NavItem
+              icon={Palette}
+              label="Site appearance"
+              active={activeId === APPEARANCE_ID}
+              onClick={() => onSelect(APPEARANCE_ID)}
+            />
+          </div>
         </div>
 
         <div>

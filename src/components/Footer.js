@@ -8,9 +8,7 @@ export default function Footer() {
           Khubaib <span className="text-primary">Salman</span>
         </p>
         <p className="text-sm text-foreground/65">Mechatronics Engineer · Open to opportunities</p>
-        <p className="text-xs text-foreground/65">
-          © {new Date().getFullYear()} Khubaib Salman
-        </p>
+        <p className="text-xs text-foreground/65">© {new Date().getFullYear()} Khubaib Salman</p>
       </div>
     </footer>
   );

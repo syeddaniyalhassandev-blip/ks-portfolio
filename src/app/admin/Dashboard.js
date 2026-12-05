@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowDown, ArrowUp, Eye, Pencil, Trash2 } from "lucide-react";
 import { usePortfolio } from "@/hooks/usePortfolio";
-import { metaFor, defaultDataFor } from "./config";
+import { APPEARANCE_ID, metaFor, defaultDataFor } from "./config";
+import { normalizeSite, normalizeSectionStyle } from "@/lib/siteSettings";
+import { AppearancePanel, SectionStyleCard } from "./AppearanceEditors";
 import { UploadContext, TextField } from "./fields";
 import SidebarNav from "./SidebarNav";
 import Header from "./Header";
@@ -54,12 +56,24 @@ export default function Dashboard({ onLogout }) {
   useEffect(() => () => Object.keys(files.current).forEach((u) => URL.revokeObjectURL(u)), []);
 
   /* ---------- derived ---------- */
-  const active = activeId ? sections?.find((s) => s.id === activeId) || null : null;
+  const isAppearance = activeId === APPEARANCE_ID;
+  const active =
+    activeId && !isAppearance ? sections?.find((s) => s.id === activeId) || null : null;
+  const site = useMemo(
+    () => normalizeSite(sections?.find((s) => s.type === "Hero")?.data?.site),
+    [sections]
+  );
   const activeIndex = sections && active ? sections.findIndex((s) => s.id === active.id) : -1;
   const changeCount = useMemo(() => {
     if (!sections || !published) return 0;
     const c = summarizeChanges(published, sections);
-    return c.added.length + c.removed.length + c.edited.length + (c.reordered ? 1 : 0);
+    return (
+      c.added.length +
+      c.removed.length +
+      c.edited.length +
+      (c.reordered ? 1 : 0) +
+      (c.appearance ? 1 : 0)
+    );
   }, [sections, published]);
 
   const go = (id) => {
@@ -69,7 +83,36 @@ export default function Dashboard({ onLogout }) {
   };
 
   /* ---------- edits ---------- */
+  // Logo, fonts and per-section alignment are saved inside the Hero section's data.
+  const patchSite = (nextSite) =>
+    setSections((prev) =>
+      prev.map((s) =>
+        s.type === "Hero" ? { ...s, data: { ...(s.data || {}), site: nextSite } } : s
+      )
+    );
+
+  const patchSectionStyle = (sectionId, patch) =>
+    setSections((prev) =>
+      prev.map((s) => {
+        if (s.type !== "Hero") return s;
+        const current = normalizeSite(s.data?.site);
+        const next = {
+          ...current,
+          sections: {
+            ...current.sections,
+            [sectionId]: { ...normalizeSectionStyle(current.sections[sectionId]), ...patch },
+          },
+        };
+        return { ...s, data: { ...(s.data || {}), site: next } };
+      })
+    );
+
   const patchActive = (patch) => {
+    // Renaming the link ID must not lose the section's alignment settings.
+    if (patch.id && patch.id !== active.id && site.sections[active.id]) {
+      const { [active.id]: moved, ...rest } = site.sections;
+      patchSite({ ...site, sections: { ...rest, [patch.id]: moved } });
+    }
     setSections((prev) => prev.map((s) => (s.id === active.id ? { ...s, ...patch } : s)));
     if (patch.id) setActiveId(patch.id);
   };
@@ -274,9 +317,11 @@ export default function Dashboard({ onLogout }) {
 
   const meta = active ? metaFor(active.type) : null;
   const isHero = active?.type === "Hero";
-  const crumbs = active
-    ? [{ label: "Dashboard", onClick: () => go(null) }, { label: sectionName(active) }]
-    : [{ label: "Dashboard" }];
+  const crumbs = isAppearance
+    ? [{ label: "Dashboard", onClick: () => go(null) }, { label: "Site appearance" }]
+    : active
+      ? [{ label: "Dashboard", onClick: () => go(null) }, { label: sectionName(active) }]
+      : [{ label: "Dashboard" }];
 
   return (
     <UploadContext.Provider value={registerFile}>
@@ -291,7 +336,7 @@ export default function Dashboard({ onLogout }) {
         <SidebarNav
           open={sidebarOpen}
           sections={sections}
-          activeId={active?.id ?? null}
+          activeId={isAppearance ? APPEARANCE_ID : (active?.id ?? null)}
           onSelect={go}
           onAdd={() => setAddOpen(true)}
           onLogout={logout}
@@ -311,7 +356,18 @@ export default function Dashboard({ onLogout }) {
           />
 
           <main className="flex-1 overflow-y-auto">
-            {!active ? (
+            {isAppearance ? (
+              <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 pb-24 sm:px-5 sm:py-8">
+                <div className="max-w-2xl">
+                  <h1 className="text-xl font-semibold text-neutral-900">Site appearance</h1>
+                  <p className="mt-1 text-neutral-500">
+                    The logo, fonts and text size of your whole website. Alignment for each section
+                    is on that section’s page.
+                  </p>
+                </div>
+                <AppearancePanel site={site} onChange={patchSite} />
+              </div>
+            ) : !active ? (
               <DashboardHome
                 sections={sections}
                 changeCount={changeCount}
@@ -360,10 +416,17 @@ export default function Dashboard({ onLogout }) {
                 </div>
 
                 {tab === "preview" ? (
-                  <Preview section={active} />
+                  <Preview section={active} site={site} />
                 ) : (
                   <>
                     <SectionEditor section={active} onChange={(d) => patchActive({ data: d })} />
+
+                    {!isHero && (
+                      <SectionStyleCard
+                        style={site.sections[active.id]}
+                        onChange={(patch) => patchSectionStyle(active.id, patch)}
+                      />
+                    )}
 
                     <section className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-6">
                       <h2 className="mb-4 text-base font-semibold text-neutral-900">

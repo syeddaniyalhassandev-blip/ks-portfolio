@@ -2,9 +2,11 @@
 
 import { SectionMap } from "@/components/SectionMap";
 import { metaFor } from "./config";
+import { SiteSettingsContext } from "@/components/SiteSettings";
+import { fontStack } from "@/lib/siteSettings";
 
 /** Renders the real public-site component with the current (unpublished) data. */
-export default function Preview({ section }) {
+export default function Preview({ section, site }) {
   const Component = SectionMap[section.type];
   const meta = metaFor(section.type);
 
@@ -22,8 +24,16 @@ export default function Preview({ section }) {
         </span>
         <span className="hidden sm:inline">Not live until you publish</span>
       </div>
-      <div className="max-h-[calc(100vh-15rem)] overflow-y-auto [&>section]:h-112!">
-        <Component data={section.data} id={`preview-${section.id}`} />
+      <div
+        className="admin-preview max-h-[calc(100vh-15rem)] overflow-y-auto [&>section]:h-112!"
+        style={{
+          "--font-sans": fontStack(site.fonts.body),
+          "--font-heading": fontStack(site.fonts.heading),
+        }}
+      >
+        <SiteSettingsContext.Provider value={site}>
+          <Component data={section.data} id={`preview-${section.id}`} />
+        </SiteSettingsContext.Provider>
       </div>
     </div>
   );

@@ -1,7 +1,9 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import { useState, useEffect, useMemo } from "react";
+import { normalizeHero } from "@/lib/siteSettings";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -141,6 +143,60 @@ function ArmSchematic({ reduce }) {
   );
 }
 
+// Tailwind needs whole class names, so every choice from the admin is spelled out here.
+const NAME_SIZE = {
+  sm: "text-3xl sm:text-5xl lg:text-6xl",
+  md: "text-[2.5rem] sm:text-6xl lg:text-7xl",
+  lg: "text-5xl sm:text-7xl lg:text-[6rem]",
+};
+const TITLE_SIZE = {
+  sm: "text-base sm:text-lg",
+  md: "text-lg sm:text-xl",
+  lg: "text-xl sm:text-2xl",
+};
+const NAME_COLUMNS_RIGHT = {
+  sm: "lg:grid-cols-[1.4fr_0.8fr]",
+  md: "lg:grid-cols-[1.05fr_1fr]",
+  lg: "lg:grid-cols-[0.8fr_1.2fr]",
+};
+const NAME_COLUMNS_LEFT = {
+  sm: "lg:grid-cols-[0.8fr_1.4fr]",
+  md: "lg:grid-cols-[1fr_1.05fr]",
+  lg: "lg:grid-cols-[1.2fr_0.8fr]",
+};
+const VISUAL_WIDTH = {
+  sm: "max-w-xs lg:max-w-sm",
+  md: "max-w-lg lg:max-w-none",
+  lg: "max-w-xl lg:max-w-none",
+};
+const SHAPE = {
+  rounded: "rounded-2xl",
+  square: "rounded-none",
+  circle: "rounded-full aspect-square",
+};
+const RATIO = { landscape: "aspect-[4/3]", square: "aspect-square", portrait: "aspect-[3/4]" };
+
+function HeroPicture({ hero, alt }) {
+  const src = hero.visualImage;
+  const optimizable = src.startsWith("/") || src.includes(".public.blob.vercel-storage.com");
+  const ratio = hero.visualShape === "circle" ? "" : RATIO[hero.visualRatio];
+  return (
+    <div
+      className={`relative w-full overflow-hidden border border-white/10 bg-white/[0.04] ${SHAPE[hero.visualShape]} ${ratio}`}
+    >
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        priority
+        sizes="(min-width: 1024px) 50vw, 100vw"
+        unoptimized={!optimizable}
+        className={hero.visualFit === "contain" ? "object-contain" : "object-cover"}
+      />
+    </div>
+  );
+}
+
 export default function Hero({ data, id }) {
   const titles = useMemo(() => data?.titles || ["Mechatronics Engineer"], [data?.titles]);
   const reduce = useReducedMotion();
@@ -178,6 +234,7 @@ export default function Hero({ data, id }) {
   }, [subIndex, index, reverse, mounted, titles, reduce]);
 
   const bg = "bg-[#0b0d14]";
+  const hero = normalizeHero(data);
 
   const currentTitle = titles[index] || "";
   const shownTitle = reduce ? titles[0] || "" : currentTitle.substring(0, subIndex);
@@ -190,23 +247,42 @@ export default function Hero({ data, id }) {
           transition: { duration: 0.5, delay, ease: EASE },
         };
 
+  // "My own picture" without a picture yet falls back to the drawing instead of an empty hole.
+  const visual = hero.visual === "image" && !hero.visualImage ? "schematic" : hero.visual;
+  const hasVisual = visual !== "none";
+  const centered = hero.align === "center";
+  const stacked = centered || !hasVisual;
+  const visualFirst = hero.visualPosition === "left";
+
+  const columns = stacked
+    ? "grid-cols-1"
+    : visualFirst
+      ? NAME_COLUMNS_LEFT[hero.visualSize]
+      : NAME_COLUMNS_RIGHT[hero.visualSize];
+
+  const name = data?.name || "Engr. Khubaib Salman";
+
   return (
     <section
       id={id || "home"}
       className={`relative min-h-screen w-full flex items-center overflow-hidden ${bg}`}
     >
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 pt-28 pb-16 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-8 items-center">
-        <div>
+      <div
+        className={`relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 pt-28 pb-16 grid gap-12 lg:gap-8 items-center ${columns}`}
+      >
+        <div
+          className={`${stacked ? "max-w-3xl w-full" : ""} ${centered ? "mx-auto text-center" : ""}`}
+        >
           <motion.h1
             {...rise(0.08)}
-            className="text-[2.5rem] sm:text-6xl lg:text-7xl font-medium text-[#eef0f5] leading-[1.05] tracking-[-0.03em] text-balance"
+            className={`${NAME_SIZE[hero.nameSize]} font-medium text-[#eef0f5] leading-[1.05] tracking-[-0.03em] text-balance`}
           >
-            {data?.name || "Engr. Khubaib Salman"}
+            {name}
           </motion.h1>
 
           <motion.p
             {...rise(0.16)}
-            className="mt-6 text-lg sm:text-xl text-[#a3a9b8] min-h-[3.5rem] sm:min-h-[1.75rem] leading-7"
+            className={`mt-6 ${TITLE_SIZE[hero.titleSize]} text-[#a3a9b8] min-h-[3.5rem] sm:min-h-[1.75rem] leading-7`}
           >
             <span className="sr-only">{titles.join(", ")}</span>
             <span aria-hidden="true" className="text-[#6db3f2]">
@@ -218,7 +294,10 @@ export default function Hero({ data, id }) {
             />
           </motion.p>
 
-          <motion.div {...rise(0.24)} className="mt-10 flex flex-col sm:flex-row gap-3">
+          <motion.div
+            {...rise(0.24)}
+            className={`mt-10 flex flex-col sm:flex-row gap-3 ${centered ? "sm:justify-center" : ""}`}
+          >
             {data?.showResume !== false && (
               <a
                 href={data?.cvPath || "/Khubaib_Salman_CV.pdf"}
@@ -241,18 +320,26 @@ export default function Hero({ data, id }) {
           </motion.div>
         </div>
 
-        <motion.div
-          {...(reduce
-            ? {}
-            : {
-                initial: { opacity: 0 },
-                animate: { opacity: 1 },
-                transition: { duration: 0.6, delay: 0.2 },
-              })}
-          className="w-full max-w-lg mx-auto lg:max-w-none"
-        >
-          <ArmSchematic reduce={reduce} />
-        </motion.div>
+        {hasVisual && (
+          <motion.div
+            {...(reduce
+              ? {}
+              : {
+                  initial: { opacity: 0 },
+                  animate: { opacity: 1 },
+                  transition: { duration: 0.6, delay: 0.2 },
+                })}
+            className={`w-full mx-auto ${VISUAL_WIDTH[hero.visualSize]} ${
+              visualFirst && !stacked ? "lg:order-first" : ""
+            }`}
+          >
+            {visual === "image" ? (
+              <HeroPicture hero={hero} alt={name} />
+            ) : (
+              <ArmSchematic reduce={reduce} />
+            )}
+          </motion.div>
+        )}
       </div>
     </section>
   );
