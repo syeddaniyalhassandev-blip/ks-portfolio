@@ -13,6 +13,7 @@ import {
   ArrowDown,
 } from "lucide-react";
 import { toast } from "./notify";
+import TextFormatBar from "./TextFormat";
 
 /* ------------------------------------------------------------------ */
 /* Uploads                                                             */
@@ -109,10 +110,29 @@ export function TextField({ label, help, value, onChange, placeholder, type = "t
   );
 }
 
-export function TextAreaField({ label, help, value, onChange, placeholder, rows = 4, className }) {
+export function TextAreaField({
+  label,
+  help,
+  value,
+  onChange,
+  placeholder,
+  rows = 4,
+  className,
+  formatValue,
+  onFormatChange,
+  formatDefaults,
+}) {
   const id = useId();
   return (
     <Field label={label} help={help} htmlFor={id} className={className}>
+      {onFormatChange && (
+        <TextFormatBar
+          value={formatValue}
+          onChange={onFormatChange}
+          defaults={formatDefaults}
+          label={`${label || "Text"} formatting`}
+        />
+      )}
       <textarea
         id={id}
         rows={rows}
@@ -321,16 +341,38 @@ export function StringListField({
   addLabel,
   placeholder,
   className,
+  formatting = false,
+  styles,
+  formatDefaults,
 }) {
   const items = Array.isArray(value) ? value : [];
-  const set = (i, v) => onChange(items.map((x, idx) => (idx === i ? v : x)));
-  const remove = (i) => onChange(items.filter((_, idx) => idx !== i));
+  // Formatting is kept in a list that always has one entry per item.
+  const fmt = items.map((_, i) => (styles && styles[i]) || {});
+  // `onChange(items, formats)`: formats is only passed when formatting is switched on.
+  const commit = (nextItems, nextFmt) => onChange(nextItems, formatting ? nextFmt : undefined);
+  const set = (i, v) =>
+    commit(
+      items.map((x, idx) => (idx === i ? v : x)),
+      fmt
+    );
+  const setFmt = (i, f) =>
+    commit(
+      items,
+      fmt.map((x, idx) => (idx === i ? f : x))
+    );
+  const remove = (i) =>
+    commit(
+      items.filter((_, idx) => idx !== i),
+      fmt.filter((_, idx) => idx !== i)
+    );
   const move = (i, dir) => {
     const j = i + dir;
     if (j < 0 || j >= items.length) return;
     const next = [...items];
     [next[i], next[j]] = [next[j], next[i]];
-    onChange(next);
+    const nextFmt = [...fmt];
+    [nextFmt[i], nextFmt[j]] = [nextFmt[j], nextFmt[i]];
+    commit(next, nextFmt);
   };
 
   return (
@@ -338,7 +380,15 @@ export function StringListField({
       <ul className="space-y-3">
         {items.map((text, i) => (
           <li key={i} className="flex items-start gap-2">
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
+              {formatting && (
+                <TextFormatBar
+                  value={fmt[i]}
+                  onChange={(f) => setFmt(i, f)}
+                  defaults={formatDefaults}
+                  label={`${itemLabel} ${i + 1} formatting`}
+                />
+              )}
               {multiline ? (
                 <textarea
                   aria-label={`${itemLabel} ${i + 1}`}
@@ -382,7 +432,7 @@ export function StringListField({
       </ul>
       <button
         type="button"
-        onClick={() => onChange([...items, ""])}
+        onClick={() => commit([...items, ""], [...fmt, {}])}
         className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-neutral-300 px-3.5 py-2 text-sm font-medium text-neutral-600 transition hover:border-primary hover:text-primary"
       >
         <Plus size={16} />

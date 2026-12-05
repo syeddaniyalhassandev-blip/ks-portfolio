@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Section from "./Section";
+import { textStyleCss } from "@/lib/textFormat";
 import Image from "next/image";
 import { useScroll, useTransform, motion } from "framer-motion";
 import ImageSlider from "./ImageSlider";
@@ -69,7 +70,10 @@ export default function Experience({ data, id }) {
                     </div>
 
                     <div className="mb-4">
-                      <p className="text-sm md:text-base text-foreground/70 font-medium leading-relaxed">
+                      <p
+                        style={textStyleCss(exp.descStyle)}
+                        className="text-sm md:text-base text-foreground/70 font-medium leading-relaxed"
+                      >
                         {exp.desc}
                       </p>
                     </div>

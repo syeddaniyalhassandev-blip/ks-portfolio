@@ -1,6 +1,7 @@
 "use client";
 
 import Section from "./Section";
+import { textStyleCss } from "@/lib/textFormat";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import ImageSlider from "./ImageSlider";
@@ -44,7 +45,10 @@ export default function Projects({ data, id }) {
 
               {/* Description */}
               <div className="grow">
-                <p className="text-xs text-foreground/70 font-medium leading-relaxed">
+                <p
+                  style={textStyleCss(proj.descStyle)}
+                  className="text-xs text-foreground/70 font-medium leading-relaxed"
+                >
                   {proj.desc}
                 </p>
               </div>

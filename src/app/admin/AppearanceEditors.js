@@ -4,7 +4,6 @@ import { AlignCenter, AlignLeft, AlignRight, RotateCcw } from "lucide-react";
 import Logo from "@/components/Logo";
 import {
   ALIGN_OPTIONS,
-  CONTENT_ALIGN_OPTIONS,
   FONT_OPTIONS,
   HERO_NAME_SIZES,
   HERO_RATIOS,
@@ -282,8 +281,8 @@ export function SectionStyleCard({ style, onChange }) {
   const st = normalizeSectionStyle(style);
   return (
     <Card
-      title="Heading and text style"
-      description="How this section’s heading and text are aligned and sized."
+      title="Section heading"
+      description="Alignment and size of this section’s heading. Format each paragraph with the toolbar above it."
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <Segmented
@@ -297,14 +296,6 @@ export function SectionStyleCard({ style, onChange }) {
           value={st.titleSize}
           onChange={(v) => onChange({ titleSize: v })}
           options={SECTION_TITLE_SIZES}
-        />
-        <SelectField
-          className="sm:col-span-2"
-          label="Text alignment inside the section"
-          value={st.contentAlign}
-          onChange={(v) => onChange({ contentAlign: v })}
-          options={CONTENT_ALIGN_OPTIONS}
-          help="Applies to the text. Cards and photo layouts keep their own design."
         />
       </div>
     </Card>

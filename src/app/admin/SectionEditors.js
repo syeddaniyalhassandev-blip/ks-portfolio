@@ -24,7 +24,7 @@ import { HeroLayoutCard } from "./AppearanceEditors";
 /* One field inside a list item                                        */
 /* ------------------------------------------------------------------ */
 
-function ItemField({ field, value, onChange }) {
+function ItemField({ field, value, onChange, formatValue, onFormatChange }) {
   const common = {
     label: field.label,
     help: field.help,
@@ -38,6 +38,9 @@ function ItemField({ field, value, onChange }) {
           value={value}
           onChange={onChange}
           placeholder={field.placeholder}
+          {...(field.format
+            ? { formatValue, onFormatChange, formatDefaults: field.formatDefaults }
+            : {})}
         />
       );
     case "select":
@@ -248,6 +251,8 @@ function ListEditor({ type, items, onChange }) {
               field={{ ...field, wide: false }}
               value={current[field.key]}
               onChange={(v) => update(editing, field.key, v)}
+              formatValue={current[`${field.key}Style`]}
+              onFormatChange={(f) => update(editing, `${field.key}Style`, f)}
             />
           ))}
       </Drawer>
@@ -316,7 +321,9 @@ function AboutEditor({ data, onChange }) {
       <StringListField
         label="Paragraphs"
         value={data.paragraphs}
-        onChange={(v) => onChange({ ...data, paragraphs: v })}
+        formatting
+        styles={data.paragraphStyles}
+        onChange={(v, st) => onChange({ ...data, paragraphs: v, paragraphStyles: st })}
         multiline
         itemLabel="paragraph"
         addLabel="Add a paragraph"
@@ -348,7 +355,9 @@ function CustomBlockEditor({ data, onChange }) {
         <StringListField
           label="Text"
           value={data.content}
-          onChange={(v) => set({ content: v })}
+          formatting
+          styles={data.contentStyles}
+          onChange={(v, st) => set({ content: v, contentStyles: st })}
           multiline
           itemLabel="paragraph"
           addLabel="Add a paragraph"
@@ -391,6 +400,8 @@ function ContactEditor({ data, onChange }) {
           rows={3}
           value={data.introText}
           onChange={(v) => set({ introText: v })}
+          formatValue={data.introStyle}
+          onFormatChange={(f) => set({ introStyle: f })}
           placeholder="I am always looking for interesting projects…"
         />
       </div>

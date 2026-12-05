@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import Section from "./Section";
 import ImageSlider from "./ImageSlider";
 import { ChevronDown } from "lucide-react";
+import { textStyleCss } from "@/lib/textFormat";
 
 export default function CustomBlock({ data, id }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -70,7 +71,11 @@ export default function CustomBlock({ data, id }) {
           <div className="space-y-4">
             {/* Substantial preview paragraphs (First 2 paragraphs full) */}
             {previewParagraphs.map((paragraph, idx) => (
-              <p key={idx} className="text-base text-foreground/80 leading-relaxed">
+              <p
+                key={idx}
+                style={textStyleCss(data.contentStyles?.[idx])}
+                className="text-base text-foreground/80 leading-relaxed"
+              >
                 {paragraph}
               </p>
             ))}
@@ -86,6 +91,7 @@ export default function CustomBlock({ data, id }) {
                   {remainingParagraphs.map((paragraph, idx) => (
                     <p
                       key={idx + previewParagraphs.length}
+                      style={textStyleCss(data.contentStyles?.[idx + previewParagraphs.length])}
                       className="text-base text-foreground/80 leading-relaxed"
                     >
                       {paragraph}
