@@ -252,8 +252,7 @@ h3 {
 
 /* The editing surface in the admin */
 .rich-editor {
-  line-height: 1.6;
-  text-align: justify;
+  hyphens: auto;
 }
 /* What you type shows in the site's fonts, so a font change is visible right away */
 .admin-root .rich-editor,

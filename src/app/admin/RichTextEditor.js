@@ -348,7 +348,14 @@ function Toolbar({ editor }) {
 /**
  * Word-style editor. `value` is HTML (or old plain text); `onChange` gets HTML ("" when empty).
  */
-export function RichEditor({ value, onChange, label, placeholder, minHeight = "9rem" }) {
+export function RichEditor({
+  value,
+  onChange,
+  label,
+  placeholder,
+  minHeight = "9rem",
+  contentClass = "",
+}) {
   const lastEmitted = useRef(null);
   const onChangeRef = useRef(onChange);
   useEffect(() => {
@@ -362,7 +369,7 @@ export function RichEditor({ value, onChange, label, placeholder, minHeight = "9
     editorProps: {
       attributes: {
         "aria-label": label || "Text",
-        class: "rich-editor rich focus:outline-none",
+        class: `rich-editor rich focus:outline-none ${contentClass}`,
         style: `min-height:${minHeight}`,
       },
     },
@@ -389,13 +396,22 @@ export function RichEditor({ value, onChange, label, placeholder, minHeight = "9
       ) : (
         <div className="h-[45px] border-b border-neutral-200 bg-neutral-50" />
       )}
-      <EditorContent editor={editor} className="px-3.5 py-3 text-sm text-neutral-900" />
+      <EditorContent editor={editor} className="px-3.5 py-3" />
     </div>
   );
 }
 
 /** A single rich text value (description, feedback, welcome message). */
-export function RichTextField({ label, help, value, onChange, placeholder, className, minHeight }) {
+export function RichTextField({
+  label,
+  help,
+  value,
+  onChange,
+  placeholder,
+  className,
+  minHeight,
+  contentClass,
+}) {
   const id = useId();
   return (
     <Field label={label} help={help} htmlFor={id} className={className}>
@@ -405,13 +421,22 @@ export function RichTextField({ label, help, value, onChange, placeholder, class
         label={label}
         placeholder={placeholder}
         minHeight={minHeight}
+        contentClass={contentClass}
       />
     </Field>
   );
 }
 
 /** A list of paragraphs/blocks (About, custom section). Each top-level block is one entry. */
-export function RichBlocksField({ label, help, value, onChange, placeholder, className }) {
+export function RichBlocksField({
+  label,
+  help,
+  value,
+  onChange,
+  placeholder,
+  className,
+  contentClass,
+}) {
   const id = useId();
   const html = blocksToHtml(value);
   return (
@@ -422,6 +447,7 @@ export function RichBlocksField({ label, help, value, onChange, placeholder, cla
         label={label}
         placeholder={placeholder}
         minHeight="12rem"
+        contentClass={contentClass}
       />
     </Field>
   );

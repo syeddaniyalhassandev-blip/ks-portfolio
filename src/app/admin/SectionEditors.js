@@ -40,6 +40,7 @@ function ItemField({ field, value, onChange }) {
           value={value}
           onChange={onChange}
           placeholder={field.placeholder}
+          contentClass={field.contentClass}
         />
       ) : (
         <TextAreaField
@@ -328,6 +329,7 @@ function AboutEditor({ data, onChange }) {
         value={data.paragraphs}
         onChange={(v) => onChange({ ...data, paragraphs: v, paragraphStyles: undefined })}
         placeholder="Write about yourself…"
+        contentClass="text-base lg:text-lg text-foreground/75 leading-relaxed text-justify"
       />
     </Card>
   );
@@ -358,6 +360,7 @@ function CustomBlockEditor({ data, onChange }) {
           value={data.content}
           onChange={(v) => set({ content: v, contentStyles: undefined })}
           placeholder="Write something…"
+          contentClass="text-base text-foreground/80 leading-relaxed text-justify"
         />
         <Toggle
           label="Collapse long text"
@@ -397,6 +400,7 @@ function ContactEditor({ data, onChange }) {
           onChange={(v) => set({ introText: v, introStyle: undefined })}
           placeholder="I am always looking for interesting projects…"
           minHeight="5rem"
+          contentClass="text-sm text-foreground/65 font-medium leading-relaxed text-center"
         />
       </div>
     </Card>
