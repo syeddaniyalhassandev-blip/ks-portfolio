@@ -1,4 +1,6 @@
 import Section from "./Section";
+import RichText from "./RichText";
+import { hasHtml } from "@/lib/richText";
 import { textStyleCss } from "@/lib/textFormat";
 import Image from "next/image";
 import { Quote } from "lucide-react";
@@ -18,12 +20,19 @@ export default function Testimonials({ data, id }) {
           >
             <Quote className="absolute top-6 right-6 w-8 h-8 text-primary/15" />
             <div className="flex-grow">
-              <p
-                style={textStyleCss(testimonial.feedbackStyle)}
-                className="text-sm md:text-base text-foreground/70 italic font-medium leading-relaxed mb-8 relative z-10"
-              >
-                &ldquo;{testimonial.feedback}&rdquo;
-              </p>
+              {hasHtml(testimonial.feedback) ? (
+                <RichText
+                  value={testimonial.feedback}
+                  className="text-sm md:text-base text-foreground/70 font-medium leading-relaxed mb-8 relative z-10"
+                />
+              ) : (
+                <p
+                  style={textStyleCss(testimonial.feedbackStyle)}
+                  className="text-sm md:text-base text-foreground/70 italic font-medium leading-relaxed mb-8 relative z-10"
+                >
+                  &ldquo;{testimonial.feedback}&rdquo;
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-4 mt-auto">
               {testimonial.image ? (

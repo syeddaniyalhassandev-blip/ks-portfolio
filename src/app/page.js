@@ -1,6 +1,8 @@
 import Footer from "@/components/Footer";
 import { SectionMap } from "@/components/SectionMap";
 import prisma from "@/lib/prisma";
+import { sanitizeSections } from "@/lib/sanitize";
+import { stripHtml } from "@/lib/richText";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 
 export const dynamic = "force-dynamic"; // Never cache this page — always show latest data
@@ -11,7 +13,7 @@ function buildPersonJsonLd(sections) {
   const about = byType("About");
   const contact = byType("Contact");
   const skills = byType("Skills");
-  const description = about?.paragraphs?.[0] ? about.paragraphs[0].slice(0, 300) : SITE_DESCRIPTION;
+  const description = about?.paragraphs?.[0] && stripHtml(about.paragraphs[0]) ? stripHtml(about.paragraphs[0]).slice(0, 300) : SITE_DESCRIPTION;
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -30,9 +32,11 @@ export default async function Home() {
   let sections = [];
 
   try {
-    sections = await prisma.portfolioSection.findMany({
-      orderBy: { order: "asc" },
-    });
+    sections = sanitizeSections(
+      await prisma.portfolioSection.findMany({
+        orderBy: { order: "asc" },
+      })
+    );
   } catch (error) {
     console.error("Error fetching portfolio from Prisma", error);
   }

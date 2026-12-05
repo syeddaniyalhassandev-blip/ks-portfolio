@@ -1,6 +1,7 @@
 "use client";
 
 import Section from "./Section";
+import RichText from "./RichText";
 import { textStyleCss } from "@/lib/textFormat";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -45,12 +46,11 @@ export default function Projects({ data, id }) {
 
               {/* Description */}
               <div className="grow">
-                <p
+                <RichText
+                  value={proj.desc}
                   style={textStyleCss(proj.descStyle)}
                   className="text-xs text-foreground/70 font-medium leading-relaxed"
-                >
-                  {proj.desc}
-                </p>
+                />
               </div>
 
               {/* Auto-Playing Multi-Image Slider */}

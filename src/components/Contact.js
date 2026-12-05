@@ -1,6 +1,7 @@
 "use client";
 
 import Section from "./Section";
+import RichText from "./RichText";
 import { textStyleCss } from "@/lib/textFormat";
 import { Linkedin, Mail } from "lucide-react";
 import { useState } from "react";
@@ -44,13 +45,14 @@ export default function Contact({ data, id }) {
     <Section id={id || "contact"} title="Get in Touch">
       <div className="text-center max-w-3xl mx-auto">
         <h3 className="text-base sm:text-lg font-medium tracking-tight mb-6">Contact Me</h3>
-        <p
+        <RichText
+          value={
+            data?.introText ||
+            "I am always looking for interesting projects and collaborations in robotics and automation."
+          }
           style={textStyleCss(data?.introStyle)}
           className="text-sm text-foreground/65 font-medium mb-10 leading-relaxed"
-        >
-          {data?.introText ||
-            "I am always looking for interesting projects and collaborations in robotics and automation."}
-        </p>
+        />
 
         <div className="flex justify-center gap-6 md:gap-10 mb-16">
           <a

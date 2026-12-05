@@ -340,8 +340,7 @@ export default function Dashboard({ onLogout }) {
                 <div className="max-w-2xl">
                   <h1 className="text-xl font-semibold text-neutral-900">Site appearance</h1>
                   <p className="mt-1 text-neutral-500">
-                    The logo, fonts and text size of your whole website. Format each paragraph with
-                    the toolbar above it.
+                    The logo, fonts and text size of your whole website.
                   </p>
                 </div>
                 <AppearancePanel site={site} onChange={patchSite} />

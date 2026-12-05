@@ -4,6 +4,8 @@ import { useState, useRef } from "react";
 import Section from "./Section";
 import ImageSlider from "./ImageSlider";
 import { ChevronDown } from "lucide-react";
+import RichText from "./RichText";
+import { stripHtml } from "@/lib/richText";
 import { textStyleCss } from "@/lib/textFormat";
 
 export default function CustomBlock({ data, id }) {
@@ -23,7 +25,7 @@ export default function CustomBlock({ data, id }) {
   const enableShowMore = data.enableShowMore !== false;
 
   // Show 2 full paragraphs by default so it looks substantial & complete (no mid-word cutting)
-  const isLongText = enableShowMore && (paragraphs.length > 2 || paragraphs.join(" ").length > 800);
+  const isLongText = enableShowMore && (paragraphs.length > 2 || stripHtml(paragraphs.join(" ")).length > 800);
 
   const previewParagraphs = isLongText ? paragraphs.slice(0, 2) : paragraphs;
   const remainingParagraphs = isLongText ? paragraphs.slice(2) : [];
@@ -71,13 +73,12 @@ export default function CustomBlock({ data, id }) {
           <div className="space-y-4">
             {/* Substantial preview paragraphs (First 2 paragraphs full) */}
             {previewParagraphs.map((paragraph, idx) => (
-              <p
+              <RichText
                 key={idx}
+                value={paragraph}
                 style={textStyleCss(data.contentStyles?.[idx])}
                 className="text-base text-foreground/80 leading-relaxed"
-              >
-                {paragraph}
-              </p>
+              />
             ))}
 
             {/* SILKY-SMOOTH MAX-HEIGHT ACCORDION */}
@@ -89,13 +90,12 @@ export default function CustomBlock({ data, id }) {
               >
                 <div className="space-y-4 pt-1">
                   {remainingParagraphs.map((paragraph, idx) => (
-                    <p
+                    <RichText
                       key={idx + previewParagraphs.length}
+                      value={paragraph}
                       style={textStyleCss(data.contentStyles?.[idx + previewParagraphs.length])}
                       className="text-base text-foreground/80 leading-relaxed"
-                    >
-                      {paragraph}
-                    </p>
+                    />
                   ))}
                 </div>
               </div>

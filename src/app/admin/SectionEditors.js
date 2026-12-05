@@ -19,12 +19,14 @@ import { LIST_CONFIG, metaFor } from "./config";
 import { confirmDialog } from "./notify";
 import Drawer from "./Drawer";
 import { HeroLayoutCard } from "./AppearanceEditors";
+import { RichBlocksField, RichTextField } from "./RichTextEditor";
+import { stripHtml } from "@/lib/richText";
 
 /* ------------------------------------------------------------------ */
 /* One field inside a list item                                        */
 /* ------------------------------------------------------------------ */
 
-function ItemField({ field, value, onChange, formatValue, onFormatChange }) {
+function ItemField({ field, value, onChange }) {
   const common = {
     label: field.label,
     help: field.help,
@@ -32,15 +34,19 @@ function ItemField({ field, value, onChange, formatValue, onFormatChange }) {
   };
   switch (field.type) {
     case "textarea":
-      return (
+      return field.rich ? (
+        <RichTextField
+          {...common}
+          value={value}
+          onChange={onChange}
+          placeholder={field.placeholder}
+        />
+      ) : (
         <TextAreaField
           {...common}
           value={value}
           onChange={onChange}
           placeholder={field.placeholder}
-          {...(field.format
-            ? { formatValue, onFormatChange, formatDefaults: field.formatDefaults }
-            : {})}
         />
       );
     case "select":
@@ -162,7 +168,7 @@ function ListEditor({ type, items, onChange }) {
               <tbody className="divide-y divide-neutral-100">
                 {list.map((item, i) => {
                   const title = item[cfg.titleKey] || `Untitled ${cfg.singular}`;
-                  const sub = cfg.subtitleKey ? item[cfg.subtitleKey] : "";
+                  const sub = cfg.subtitleKey ? stripHtml(item[cfg.subtitleKey]) : "";
                   return (
                     <tr key={i} className="hover:bg-neutral-50">
                       <td className="px-5 py-2 text-neutral-500">{i + 1}</td>
@@ -251,8 +257,6 @@ function ListEditor({ type, items, onChange }) {
               field={{ ...field, wide: false }}
               value={current[field.key]}
               onChange={(v) => update(editing, field.key, v)}
-              formatValue={current[`${field.key}Style`]}
-              onFormatChange={(f) => update(editing, `${field.key}Style`, f)}
             />
           ))}
       </Drawer>
@@ -318,16 +322,12 @@ function HeroEditor({ data, onChange }) {
 function AboutEditor({ data, onChange }) {
   return (
     <Card>
-      <StringListField
-        label="Paragraphs"
+      <RichBlocksField
+        label="About text"
+        help="Select some text to format it, like in a word processor."
         value={data.paragraphs}
-        formatting
-        styles={data.paragraphStyles}
-        onChange={(v, st) => onChange({ ...data, paragraphs: v, paragraphStyles: st })}
-        multiline
-        itemLabel="paragraph"
-        addLabel="Add a paragraph"
-        placeholder="Write a paragraph…"
+        onChange={(v) => onChange({ ...data, paragraphs: v, paragraphStyles: undefined })}
+        placeholder="Write about yourself…"
       />
     </Card>
   );
@@ -352,16 +352,12 @@ function CustomBlockEditor({ data, onChange }) {
           value={photos}
           onChange={(v) => set({ image: "", images: v })}
         />
-        <StringListField
+        <RichBlocksField
           label="Text"
+          help="Select some text to format it, like in a word processor."
           value={data.content}
-          formatting
-          styles={data.contentStyles}
-          onChange={(v, st) => set({ content: v, contentStyles: st })}
-          multiline
-          itemLabel="paragraph"
-          addLabel="Add a paragraph"
-          placeholder="Write a paragraph…"
+          onChange={(v) => set({ content: v, contentStyles: undefined })}
+          placeholder="Write something…"
         />
         <Toggle
           label="Collapse long text"
@@ -394,15 +390,13 @@ function ContactEditor({ data, onChange }) {
           onChange={(v) => set({ linkedIn: v })}
           placeholder="https://www.linkedin.com/in/…"
         />
-        <TextAreaField
+        <RichTextField
           className="sm:col-span-2"
           label="Short welcome message"
-          rows={3}
           value={data.introText}
-          onChange={(v) => set({ introText: v })}
-          formatValue={data.introStyle}
-          onFormatChange={(f) => set({ introStyle: f })}
+          onChange={(v) => set({ introText: v, introStyle: undefined })}
           placeholder="I am always looking for interesting projects…"
+          minHeight="5rem"
         />
       </div>
     </Card>

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { isAdmin } from '@/lib/auth';
+import { sanitizeSections } from '@/lib/sanitize';
 import prisma from '@/lib/prisma';
 import { kv } from '@vercel/kv';
 import fs from 'fs';
@@ -78,7 +79,7 @@ export async function POST(request) {
 
     // 2. Read and validate new data (Expects { sections: [...] })
     const body = await request.json();
-    const newSections = body.sections;
+    const newSections = Array.isArray(body.sections) ? sanitizeSections(body.sections) : body.sections;
 
     if (!Array.isArray(newSections) || newSections.length === 0) {
       return NextResponse.json(

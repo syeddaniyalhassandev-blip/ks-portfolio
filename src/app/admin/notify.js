@@ -43,3 +43,28 @@ export async function confirmDialog({
   });
   return result.isConfirmed;
 }
+
+/** Asks for a web address. Resolves to the address, "" to remove the link, or null if cancelled. */
+export async function linkDialog(current = "") {
+  const result = await Swal.fire({
+    title: "Link address",
+    input: "url",
+    inputValue: current,
+    inputPlaceholder: "https://example.com",
+    customClass: { popup: "admin-swal", actions: "admin-swal-actions" },
+    showCancelButton: true,
+    showDenyButton: Boolean(current),
+    denyButtonText: "Remove link",
+    reverseButtons: true,
+    background: "#ffffff",
+    color: "#171717",
+    confirmButtonColor: "#1d6fb4",
+    denyButtonColor: "#dc2626",
+    cancelButtonColor: "#f5f5f5",
+    confirmButtonText: "Save link",
+    inputValidator: (v) => (v && !/^(https?:\/\/|mailto:|tel:)/i.test(v) ? "Start with https://" : null),
+  });
+  if (result.isConfirmed) return result.value || "";
+  if (result.isDenied) return "";
+  return null;
+}
